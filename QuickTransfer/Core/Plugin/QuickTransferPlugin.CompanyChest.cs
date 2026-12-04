@@ -1,12 +1,7 @@
-using Dalamud.Game;
 using Dalamud.Game.Chat;
 using FFXIVClientStructs.FFXIV.Client.Game;
-using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using System.Runtime.InteropServices;
-using AtkValueType = FFXIVClientStructs.FFXIV.Component.GUI.AtkValueType;
-using Callback = ECommons.Automation.Callback;
-using LogMessageSheet = Lumina.Excel.Sheets.LogMessage;
 
 namespace QuickTransfer;
 
@@ -14,9 +9,6 @@ public sealed unsafe partial class QuickTransferPlugin
 {
     private const int CompanyChestSlotCap = 80;
     private const int CompanyChestCrystalSlotCap = 64;
-    private const long CompanyChestTabMaxAgeMs = 180_000;
-
-    private readonly HashSet<uint> companyChestBusyLogMessageIds = [];
 
     private readonly record struct OrganizeTimings(
         int StepDelayMs,
@@ -24,8 +16,8 @@ public sealed unsafe partial class QuickTransferPlugin
         int ApplyTimeoutMs,
         int NoApplyBackoffMs,
         int PageRetryMs,
-        int NumericStepDelayMs,
-        int NumericApplyTimeoutMs);
+        int MergeStepDelayMs,
+        int MergeApplyTimeoutMs);
 
     private static void TryGetSlotSnapshot(
         InventoryManager* inv,
@@ -57,14 +49,6 @@ public sealed unsafe partial class QuickTransferPlugin
         }
     }
 
-    private static readonly InventoryType[] CompanyChestItemPages =
-    [
-        .. Enum.GetValues<InventoryType>()
-            .Where(InventoryHelpers.IsCompanyChestType)
-            .OrderBy(v => (int)v)
-            .Take(5)
-    ];
-
     // Busy/rollback responses back off exponentially: 5s, 10s, 20s, 40s, capped at 60s.
     private long RegisterCompanyChestBusyHit(long now)
     {
@@ -74,363 +58,29 @@ public sealed unsafe partial class QuickTransferPlugin
         return backoffMs;
     }
 
-    private bool TryResolveCompanyChestPageFromAddon(AtkUnitBase* addon, out InventoryType page)
+    private static bool TryGetOpenCompanyChestPage(out InventoryType page)
     {
         page = default;
-        try
-        {
-            if (addon == null)
-            {
-                return false;
-            }
-
-            var nodeCount = addon->UldManager.NodeListCount;
-            if (nodeCount <= 0)
-            {
-                return false;
-            }
-
-            // The addon keeps nodes for inactive tabs alive but hidden, so a first-match scan can pick the
-            // wrong tab. Count FreeCompanyPage payloads on visible nodes and take the most frequent one.
-            InventoryType bestPage = default;
-            var bestHits = 0;
-            Dictionary<InventoryType, int> hitsByPage = [];
-
-            bool Tally(AtkDragDropInterface* ddi)
-            {
-                if (ddi == null ||
-                    (nint)ddi < QuickTransferConstants.MinLikelyPointer ||
-                    !DragDropHelpers.TryGetSlotFromDragDropInterface(ddi, out var invType, out var _) ||
-                    !InventoryHelpers.IsCompanyChestDestinationType(invType))
-                {
-                    return false;
-                }
-
-                hitsByPage.TryGetValue(invType, out var cur);
-                hitsByPage[invType] = ++cur;
-                if (cur > bestHits)
-                {
-                    bestHits = cur;
-                    bestPage = invType;
-                }
-
-                return true;
-            }
-
-            var maxNodes = Math.Min((int)nodeCount, 2000);
-            for (var i = 0; i < maxNodes; i++)
-            {
-                var n = addon->UldManager.NodeList[i];
-                if (n == null || n->Alpha_2 == 0 || n->Color.A == 0)
-                {
-                    continue;
-                }
-
-                var compNode = n->GetAsAtkComponentNode();
-                if (compNode == null || compNode->Component == null)
-                {
-                    continue;
-                }
-
-                var component = compNode->Component;
-                if (component->GetComponentType() != ComponentType.List)
-                {
-                    Tally(DragDropHelpers.TryGetDdiFromComponent(component));
-                    continue;
-                }
-
-                // A handful of rows is enough evidence for a list.
-                var list = (AtkComponentList*)component;
-                var observed = 0;
-                for (var li = 0; li < 30 && observed < 6; li++)
-                {
-                    if (Tally(DragDropHelpers.TryGetDdiFromListIndex(list, li)))
-                    {
-                        observed++;
-                    }
-                }
-            }
-
-            if (bestHits > 0)
-            {
-                page = bestPage;
-                return true;
-            }
-        }
-        catch
-        {
-        }
-
-        return false;
-    }
-
-    // Learns which AtkValue index holds the selected tab by correlating values with observed tab clicks.
-    private void ObserveCompanyChestTabFromAtkValues(AtkUnitBase* addon, InventoryType selectedPage)
-    {
-        try
-        {
-            if (addon == null || addon->AtkValues == null || addon->AtkValuesCount <= 0)
-            {
-                return;
-            }
-
-            var values = addon->AtkValues;
-            var max = Math.Min((int)addon->AtkValuesCount, 80);
-
-            for (var i = 0; i < max; i++)
-            {
-                if (!AtkValueHelpers.TryGetAtkValueInt(values, max, i, out var n) || n is < 0 or > 10)
-                {
-                    continue;
-                }
-
-                if (!companyChestSelectedTabCandidates.TryGetValue(i, out var map))
-                {
-                    map = [];
-                    companyChestSelectedTabCandidates[i] = map;
-                }
-
-                if (map.TryGetValue(n, out var existing) && existing != selectedPage)
-                {
-                    companyChestSelectedTabCandidates.Remove(i);
-                    continue;
-                }
-
-                map[n] = selectedPage;
-            }
-
-            var bestIdx = -1;
-            var bestDistinct = 0;
-            foreach (var kv in companyChestSelectedTabCandidates)
-            {
-                var distinct = kv.Value.Values.Distinct().Count();
-                if (distinct > bestDistinct)
-                {
-                    bestDistinct = distinct;
-                    bestIdx = kv.Key;
-                }
-            }
-
-            if (bestIdx >= 0 && bestDistinct >= 2 && companyChestSelectedTabAtkValueIndex != bestIdx)
-            {
-                companyChestSelectedTabAtkValueIndex = bestIdx;
-                DebugLog($"FC Chest AtkValues selected-tab index inferred: idx={bestIdx} (mappedPages={bestDistinct}).");
-            }
-        }
-        catch
-        {
-        }
-    }
-
-    private bool TryResolveCompanyChestSelectedPageFromAtkValues(uint addonId, out InventoryType page)
-    {
-        page = default;
-        try
-        {
-            if (companyChestSelectedTabAtkValueIndex < 0)
-            {
-                return false;
-            }
-
-            if (!InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.FreeCompanyChestAddonName, out var addon, QuickTransferConstants.WideAddonSearchMaxIndex) ||
-                addon->Id != addonId ||
-                addon->AtkValues == null ||
-                addon->AtkValuesCount <= 0)
-            {
-                return false;
-            }
-
-            if (!companyChestSelectedTabCandidates.TryGetValue(companyChestSelectedTabAtkValueIndex, out var map) ||
-                !AtkValueHelpers.TryGetAtkValueInt(addon->AtkValues, addon->AtkValuesCount, companyChestSelectedTabAtkValueIndex, out var n) ||
-                !map.TryGetValue(n, out var p) ||
-                !InventoryHelpers.IsCompanyChestDestinationType(p))
-            {
-                return false;
-            }
-
-            page = p;
-            return true;
-        }
-        catch
+        // 0x50 = open section, 0x51 = open tab; not in ClientStructs, so a game patch can move them.
+        var agent = AgentFreeCompanyChest.Instance();
+        if (agent == null ||
+            !agent->IsAgentActive() ||
+            CompanyChestPlanner.GetOpenPage(((byte*)agent)[0x50], ((byte*)agent)[0x51]) is not { } open)
         {
             return false;
         }
-    }
 
-    private bool TryResolveCompanyChestActivePage(long now, out InventoryType page)
-    {
-        page = default;
-        try
-        {
-            if (!InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.FreeCompanyChestAddonName, out var fcc, QuickTransferConstants.WideAddonSearchMaxIndex))
-            {
-                return false;
-            }
-
-            var addonId = fcc->Id;
-
-            // Prefer what the addon is currently displaying, then recent hover/click observations.
-            if (TryResolveCompanyChestPageFromAddon(fcc, out page))
-            {
-                return true;
-            }
-
-            return TryGetRecentCompanyChestTab(addonId, now, CompanyChestTabMaxAgeMs, includeCrystals: true, out page, out var _) ||
-                   TryResolveCompanyChestSelectedPageFromAtkValues(addonId, out page);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    // Checks the last hovered tab, then the last clicked tab, for the given FC chest window.
-    private bool TryGetRecentCompanyChestTab(
-        uint addonId,
-        long now,
-        long maxAgeMs,
-        bool includeCrystals,
-        out InventoryType page,
-        out string source)
-    {
-        foreach (var (seen, name) in (((InventoryType Page, uint AddonId, long SeenAtMs)?, string)[])
-                 [(lastHoverCompanyChestPage, "last-hovered"), (lastSelectedCompanyChestPage, "selected")])
-        {
-            if (seen is not { } s || s.AddonId != addonId || now - s.SeenAtMs > maxAgeMs)
-            {
-                continue;
-            }
-
-            if (includeCrystals ? InventoryHelpers.IsCompanyChestDestinationType(s.Page) : InventoryHelpers.IsCompanyChestType(s.Page))
-            {
-                page = s.Page;
-                source = name;
-                return true;
-            }
-        }
-
-        page = default;
-        source = string.Empty;
-        return false;
-    }
-
-    private void OnCompanyChestButtonClick(AtkUnitBase* addon, int eventParam, long now)
-    {
-        try
-        {
-            var id = addon != null ? addon->Id : 0u;
-            if (id == 0)
-            {
-                return;
-            }
-
-            if (!TryMapCompanyChestTabParamToPage(eventParam, out var selectedPage))
-            {
-                if (Configuration.DebugMode && now - lastFcChestTabUnmappedLogMs >= 250)
-                {
-                    lastFcChestTabUnmappedLogMs = now;
-                    Svc.Log.Information($"[QuickTransfer] FC Chest tab param unmapped: param={eventParam} (addonId={id})");
-                }
-
-                return;
-            }
-
-            lastSelectedCompanyChestPage = (selectedPage, id, now);
-            ObserveCompanyChestTabFromAtkValues(addon, selectedPage);
-            if (Configuration.DebugMode && now - lastReceiveEventDebugLogMs >= 250)
-            {
-                Svc.Log.Information($"[QuickTransfer] FC Chest selected tab: param={eventParam} -> {selectedPage} (addonId={id})");
-            }
-
-            if (companyChestOrganize.Active &&
-                (companyChestOrganize.OwnerAddonId == 0 || companyChestOrganize.OwnerAddonId == id) &&
-                companyChestOrganize.Pages is { Length: 1 } &&
-                companyChestOrganize.Pages[0] != selectedPage)
-            {
-                companyChestOrganize.Active = false;
-                companyChestOrganize.WaitingForApply = false;
-                companyChestOrganize.WaitObservedChangeAtMs = 0;
-                DebugLog($"(MMB) Company Chest tab changed to {selectedPage}; stopping previous organize run.");
-            }
-
-            if (companyChestDeposit.Active &&
-                companyChestDeposit.DestPage != default &&
-                companyChestDeposit.DestPage != selectedPage)
-            {
-                companyChestDeposit.Active = false;
-                DebugLog($"(Shift+RClick) Company Chest tab changed to {selectedPage}; stopping deposit run.");
-            }
-        }
-        catch
-        {
-        }
-    }
-
-    private void OnChatMessage(IHandleableChatMessage message)
-    {
-        try
-        {
-            if (!Configuration.EnableCompanyChest || !companyChestOrganize.Active && !companyChestDeposit.Active)
-            {
-                return;
-            }
-
-            var text = message.Message.TextValue;
-            if (text.Length == 0)
-            {
-                return;
-            }
-
-            if (CompanyChestPlanner.IsBusyText(text))
-            {
-                OnCompanyChestBusyMessage(text);
-            }
-        }
-        catch
-        {
-        }
-    }
-
-    // Chat text is localized, so non-English clients match the busy messages by LogMessage row instead.
-    private void LoadCompanyChestBusyLogMessageIds()
-    {
-        if (Svc.Data.Language == ClientLanguage.English)
-        {
-            return;
-        }
-
-        try
-        {
-            foreach (var row in Svc.Data.GetExcelSheet<LogMessageSheet>(ClientLanguage.English))
-            {
-                var text = row.Text.ExtractText();
-                if (CompanyChestPlanner.IsBusyText(text))
-                {
-                    companyChestBusyLogMessageIds.Add(row.RowId);
-                }
-            }
-
-            Svc.Log.Information($"[QuickTransfer] FC Chest busy messages for {Svc.Data.Language}: LogMessage rows [{string.Join(", ", companyChestBusyLogMessageIds)}]");
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Warning(ex, "[QuickTransfer] Failed to load FC Chest busy LogMessage rows.");
-        }
+        page = open;
+        return true;
     }
 
     private void OnLogMessage(ILogMessage message)
     {
-        try
+        if (Configuration.EnableCompanyChest &&
+            (companyChestOrganize.Active || companyChestDeposit.Active) &&
+            CompanyChestPlanner.IsBusyLogMessage(message.LogMessageId))
         {
-            if (Configuration.EnableCompanyChest &&
-                (companyChestOrganize.Active || companyChestDeposit.Active) &&
-                companyChestBusyLogMessageIds.Contains(message.LogMessageId))
-            {
-                OnCompanyChestBusyMessage($"LogMessage {message.LogMessageId}");
-            }
-        }
-        catch
-        {
+            OnCompanyChestBusyMessage($"LogMessage {message.LogMessageId}");
         }
     }
 
@@ -468,43 +118,34 @@ public sealed unsafe partial class QuickTransferPlugin
 
     private bool StartCompanyChestDeposit(InventoryType sourceType, uint sourceSlot)
     {
-        try
-        {
-            if (!Configuration.EnableCompanyChest ||
-                RaptureAtkModule.Instance() == null ||
-                !InventoryHelpers.IsCompanyChestOpen() ||
-                !InventoryHelpers.IsCompanyChestDepositSourceType(sourceType) ||
-                !InventoryHelpers.TryGetItemInfo(sourceType, (int)sourceSlot, out var itemId, out var isHq, out var qty))
-            {
-                return false;
-            }
-
-            var now = Environment.TickCount64;
-            if (!TryResolveCompanyChestActivePage(now, out var destPage))
-            {
-                DebugLog("(Shift+RClick) Company Chest deposit skipped: could not determine active tab.");
-
-                return false;
-            }
-
-            companyChestDeposit = new()
-            {
-                Active = true,
-                SourceType = sourceType,
-                SourceSlot = sourceSlot,
-                ItemId = itemId,
-                IsHq = isHq,
-                DestPage = destPage,
-                NextAttemptAtMs = now,
-                ExpiresAtMs = now + 12000,
-                LastQty = qty
-            };
-            return true;
-        }
-        catch
+        if (!Configuration.EnableCompanyChest ||
+            !InventoryHelpers.IsCompanyChestOpen() ||
+            !InventoryHelpers.IsCompanyChestDepositSourceType(sourceType) ||
+            !InventoryHelpers.TryGetItemInfo(sourceType, (int)sourceSlot, out var itemId, out var isHq, out var qty))
         {
             return false;
         }
+
+        if (!TryGetOpenCompanyChestPage(out var destPage))
+        {
+            DebugLog("(Shift+RClick) Company Chest deposit skipped: no item or crystal tab open.");
+            return false;
+        }
+
+        var now = Environment.TickCount64;
+        companyChestDeposit = new()
+        {
+            Active = true,
+            SourceType = sourceType,
+            SourceSlot = sourceSlot,
+            ItemId = itemId,
+            IsHq = isHq,
+            DestPage = destPage,
+            NextAttemptAtMs = now,
+            ExpiresAtMs = now + 12000,
+            LastQty = qty
+        };
+        return true;
     }
 
     private void ProcessCompanyChestDeposit(long now)
@@ -514,9 +155,9 @@ public sealed unsafe partial class QuickTransferPlugin
             return;
         }
 
-        if (!Configuration.EnableCompanyChest ||
-            RaptureAtkModule.Instance() == null ||
-            !InventoryHelpers.IsCompanyChestOpen() ||
+        if (!InventoryHelpers.IsCompanyChestOpen() ||
+            !TryGetOpenCompanyChestPage(out var page) ||
+            page != companyChestDeposit.DestPage ||
             now >= companyChestDeposit.ExpiresAtMs ||
             companyChestDeposit.Steps >= 40)
         {
@@ -524,17 +165,24 @@ public sealed unsafe partial class QuickTransferPlugin
             return;
         }
 
-        // After issuing a move, wait for the source quantity to change so the same move is not repeated.
-        if (companyChestDeposit.WaitForQtyChangeUntilMs > 0 && now <= companyChestDeposit.WaitForQtyChangeUntilMs)
+        if (InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var _))
         {
-            if (InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var _))
+            // The move only starts once the prompt is answered.
+            if (companyChestDeposit.WaitForQtyChangeUntilMs > 0)
             {
-                return;
+                companyChestDeposit.WaitForQtyChangeUntilMs = Math.Max(companyChestDeposit.WaitForQtyChangeUntilMs, now + 1200);
             }
 
+            return;
+        }
+
+        if (companyChestDeposit.WaitForQtyChangeUntilMs > 0)
+        {
             if (!InventoryHelpers.TryGetItemInfo(companyChestDeposit.SourceType, (int)companyChestDeposit.SourceSlot, out var _, out var _, out var qNow) ||
                 qNow == companyChestDeposit.LastQty)
             {
+                // No change means the game refused the move; asking again would only repeat its error.
+                companyChestDeposit.Active = now <= companyChestDeposit.WaitForQtyChangeUntilMs;
                 return;
             }
 
@@ -542,8 +190,7 @@ public sealed unsafe partial class QuickTransferPlugin
             companyChestDeposit.WaitForQtyChangeUntilMs = 0;
         }
 
-        if (InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var _) ||
-            now < companyChestDeposit.NextAttemptAtMs)
+        if (now < companyChestDeposit.NextAttemptAtMs)
         {
             return;
         }
@@ -558,18 +205,6 @@ public sealed unsafe partial class QuickTransferPlugin
             return;
         }
 
-        if (companyChestDeposit.DestPage == default || !InventoryHelpers.IsCompanyChestDestinationType(companyChestDeposit.DestPage))
-        {
-            if (!TryResolveCompanyChestActivePage(now, out var activePage) || !InventoryHelpers.IsCompanyChestDestinationType(activePage))
-            {
-                companyChestDeposit.Active = false;
-                return;
-            }
-
-            companyChestDeposit.DestPage = activePage;
-        }
-
-        var page = companyChestDeposit.DestPage;
         var maxStack = InventoryHelpers.GetItemStackSize(itemId);
         var needsQuantityConfirm = qty > 1 && maxStack > 1;
 
@@ -590,7 +225,7 @@ public sealed unsafe partial class QuickTransferPlugin
             return;
         }
 
-        if (!TryCompanyChestMoveItem(companyChestDeposit.SourceType, companyChestDeposit.SourceSlot, destType, destSlot, needsQuantityConfirm))
+        if (!TryCompanyChestMoveItem(companyChestDeposit.SourceType, companyChestDeposit.SourceSlot, destType, destSlot))
         {
             companyChestDeposit.Active = false;
             return;
@@ -614,7 +249,6 @@ public sealed unsafe partial class QuickTransferPlugin
         if (!InventoryHelpers.IsCompanyChestType(selectedPage) ||
             !Configuration.EnableCompanyChest ||
             !InventoryHelpers.IsCompanyChestOpen() ||
-            RaptureAtkModule.Instance() == null ||
             now <= companyChestBusyUntilMs)
         {
             return;
@@ -638,16 +272,9 @@ public sealed unsafe partial class QuickTransferPlugin
 
         companyChestBusyHits = 0;
 
-        var ownerAddonId = 0u;
-        if (InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.FreeCompanyChestAddonName, out var fcc, QuickTransferConstants.WideAddonSearchMaxIndex))
-        {
-            ownerAddonId = fcc->Id;
-        }
-
         companyChestOrganize = new()
         {
             Active = true,
-            OwnerAddonId = ownerAddonId,
             NextAttemptAtMs = now,
             ExpiresAtMs = now + 60000,
             Phase = CompanyChestOrganizePhase.Stack,
@@ -697,8 +324,9 @@ public sealed unsafe partial class QuickTransferPlugin
         }
 
         if (!Configuration.EnableCompanyChest ||
-            RaptureAtkModule.Instance() == null ||
             !InventoryHelpers.IsCompanyChestOpen() ||
+            !TryGetOpenCompanyChestPage(out var openPage) ||
+            !companyChestOrganize.Pages.Contains(openPage) ||
             now >= companyChestOrganize.ExpiresAtMs ||
             companyChestOrganize.Steps >= 140)
         {
@@ -741,8 +369,7 @@ public sealed unsafe partial class QuickTransferPlugin
         {
             if (TryFindCompanyChestMergeMove(pages, out var srcType, out var srcSlot, out var dstType, out var dstSlot))
             {
-                // Merging prompts for a quantity; auto-confirm uses the max so as much as possible stacks.
-                IssueOrganizeMove(now, srcType, srcSlot, dstType, dstSlot, needsNumeric: true, "stack");
+                IssueOrganizeMove(now, srcType, srcSlot, dstType, dstSlot, merge: true, "stack");
                 return;
             }
 
@@ -751,7 +378,7 @@ public sealed unsafe partial class QuickTransferPlugin
 
         if (TryFindCompanyChestCompactionMove(pages, out var cSrcType, out var cSrcSlot, out var cDstType, out var cDstSlot))
         {
-            IssueOrganizeMove(now, cSrcType, cSrcSlot, cDstType, cDstSlot, needsNumeric: false, "compact");
+            IssueOrganizeMove(now, cSrcType, cSrcSlot, cDstType, cDstSlot, merge: false, "compact");
             return;
         }
 
@@ -759,7 +386,7 @@ public sealed unsafe partial class QuickTransferPlugin
 
         if (TryFindCompanyChestSortMove(pages, out var sSrcType, out var sSrcSlot, out var sDstType, out var sDstSlot))
         {
-            IssueOrganizeMove(now, sSrcType, sSrcSlot, sDstType, sDstSlot, needsNumeric: false, "sort");
+            IssueOrganizeMove(now, sSrcType, sSrcSlot, sDstType, sDstSlot, merge: false, "sort");
             return;
         }
 
@@ -892,14 +519,14 @@ public sealed unsafe partial class QuickTransferPlugin
         uint srcSlot,
         InventoryType dstType,
         uint dstSlot,
-        bool needsNumeric,
+        bool merge,
         string phaseName)
     {
         var inv = InventoryManager.Instance();
         TryGetSlotSnapshot(inv, srcType, srcSlot, out var preSrcId, out var preSrcQty);
         TryGetSlotSnapshot(inv, dstType, dstSlot, out var preDstId, out var preDstQty);
 
-        if (!TryCompanyChestMoveItem(srcType, srcSlot, dstType, dstSlot, needsNumeric))
+        if (!TryCompanyChestMoveItem(srcType, srcSlot, dstType, dstSlot))
         {
             companyChestOrganize.Active = false;
             return;
@@ -916,17 +543,12 @@ public sealed unsafe partial class QuickTransferPlugin
         o.WaitDstSlot = dstSlot;
         o.WaitDstItemId = preDstId;
         o.WaitDstQty = preDstQty;
-        o.WaitUntilMs = now + (needsNumeric ? t.NumericApplyTimeoutMs : t.ApplyTimeoutMs);
+        o.WaitUntilMs = now + (merge ? t.MergeApplyTimeoutMs : t.ApplyTimeoutMs);
         o.WaitObservedChangeAtMs = 0;
         o.Steps++;
-        o.NextAttemptAtMs = now + (needsNumeric ? t.NumericStepDelayMs : t.StepDelayMs);
+        o.NextAttemptAtMs = now + (merge ? t.MergeStepDelayMs : t.StepDelayMs);
 
-        if (Configuration.AutoConfirmCompanyChestQuantity && needsNumeric)
-        {
-            ArmPendingNumeric(now, PendingNumericKind.Move, 1500, suppressMs: 1500);
-        }
-
-        DebugLog($"(MMB) Company Chest organize step {o.Steps}: {srcType} slot={srcSlot} -> {dstType} slot={dstSlot} (phase={phaseName}, numeric={needsNumeric}).");
+        DebugLog($"(MMB) Company Chest organize step {o.Steps}: {srcType} slot={srcSlot} -> {dstType} slot={dstSlot} (phase={phaseName}).");
     }
 
     private static ChestSlot[] SnapshotPage(InventoryManager* inv, InventoryType type, int cap)
@@ -1037,87 +659,16 @@ public sealed unsafe partial class QuickTransferPlugin
         return true;
     }
 
-    private bool TryCompanyChestMoveItem(
-        InventoryType sourceType,
-        uint sourceSlot,
-        InventoryType destType,
-        uint destSlot,
-        bool keepAliveForInputNumeric)
+    private static bool TryCompanyChestMoveItem(InventoryType sourceType, uint sourceSlot, InventoryType destType, uint destSlot)
     {
-        var module = RaptureAtkModule.Instance();
-        if (module == null)
+        var agent = AgentFreeCompanyChest.Instance();
+        if (agent == null)
         {
             return false;
         }
 
-        nint localValuesAlloc = 0;
-        nint localRetAlloc = 0;
-        try
-        {
-            AtkValue* values;
-            AtkValue* ret;
-            if (keepAliveForInputNumeric)
-            {
-                ReleasePendingMoveBuffers();
-                pendingMoveOutValuePtr = Marshal.AllocHGlobal(sizeof(AtkValue));
-                pendingMoveAtkValuesPtr = Marshal.AllocHGlobal(sizeof(AtkValue) * 4);
-                pendingMoveCreatedAtMs = Environment.TickCount64;
-
-                ret = (AtkValue*)pendingMoveOutValuePtr;
-                values = (AtkValue*)pendingMoveAtkValuesPtr;
-            }
-            else
-            {
-                localRetAlloc = Marshal.AllocHGlobal(sizeof(AtkValue));
-                localValuesAlloc = Marshal.AllocHGlobal(sizeof(AtkValue) * 4);
-                ret = (AtkValue*)localRetAlloc;
-                values = (AtkValue*)localValuesAlloc;
-            }
-
-            ret->Type = AtkValueType.Int;
-            ret->Int = 0;
-
-            for (var i = 0; i < 4; i++)
-            {
-                values[i].Type = AtkValueType.UInt;
-            }
-
-            values[0].UInt = (uint)sourceType;
-            values[1].UInt = sourceSlot;
-            values[2].UInt = (uint)destType;
-            values[3].UInt = destSlot;
-
-            module->HandleItemMove(ret, values, 4);
-
-            if (Configuration.DebugMode)
-            {
-                var inv = InventoryManager.Instance();
-                TryGetSlotSnapshot(inv, sourceType, sourceSlot, out var sId, out var sQty);
-                TryGetSlotSnapshot(inv, destType, destSlot, out var dId, out var dQty);
-                Svc.Log.Information(
-                    $"[QuickTransfer] (MMB) CompanyChest HandleItemMove: retInt={ret->Int}, " +
-                    $"src={sourceType} slot={sourceSlot} (id={sId},qty={sQty}) -> dst={destType} slot={destSlot} (id={dId},qty={dQty}), keepAlive={keepAliveForInputNumeric}");
-            }
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Warning(ex, "[QuickTransfer] Company Chest HandleItemMove failed.");
-            return false;
-        }
-        finally
-        {
-            if (localRetAlloc != 0)
-            {
-                Marshal.FreeHGlobal(localRetAlloc);
-            }
-
-            if (localValuesAlloc != 0)
-            {
-                Marshal.FreeHGlobal(localValuesAlloc);
-            }
-        }
+        agent->MoveItemInChest(sourceType, sourceSlot, destType, destSlot);
+        return true;
     }
 
     private static bool TryResolveCompanyChestCrystalDepositDestination(
@@ -1178,89 +729,16 @@ public sealed unsafe partial class QuickTransferPlugin
         return true;
     }
 
-    // The FC chest uses a Default context menu, so the AgentInventoryContext index-based selection
-    // does not apply; find the "Remove" row in the menu's list component instead.
-    private bool TrySelectRemoveFromCompanyChestContextMenu()
+    private static bool TryRemoveFromCompanyChest()
     {
-        try
-        {
-            var ctxMenu = (AddonContextMenu*)InventoryHelpers.GetAddonByName(QuickTransferConstants.ContextMenuAddonName);
-            if (ctxMenu == null)
-            {
-                return false;
-            }
-
-            for (uint listId = 1; listId <= 6; listId++)
-            {
-                var list = ctxMenu->GetComponentListById(listId);
-                if (list == null)
-                {
-                    continue;
-                }
-
-                var itemCount = list->GetItemCount();
-                if (itemCount is <= 0 or > 64)
-                {
-                    continue;
-                }
-
-                for (var i = 0; i < itemCount; i++)
-                {
-                    var labelPtr = list->GetItemLabel(i);
-                    if ((byte*)labelPtr == null)
-                    {
-                        continue;
-                    }
-
-                    var label = Marshal.PtrToStringUTF8(new(labelPtr))?.TrimEnd('\0') ?? string.Empty;
-                    if (string.IsNullOrWhiteSpace(label))
-                    {
-                        continue;
-                    }
-
-                    DebugLog($"ContextMenu listId={listId} row={i} label='{label}'");
-
-                    if (!ContextMenuHandler.IsKnownLabel(ContextMenuHandler.AutoContextAction.RemoveFromCompanyChest, label))
-                    {
-                        continue;
-                    }
-
-                    Callback.Fire((AtkUnitBase*)ctxMenu, false, 0, i, 0U, 0, 0);
-
-                    // Closing immediately can cancel the action.
-                    pendingCloseContextMenuAtMs = Environment.TickCount64 + 50;
-
-                    DebugLog($"Triggered Company Chest 'Remove' (listId={listId}, row={i}).");
-
-                    return true;
-                }
-            }
-
-            return false;
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Warning(ex, "[QuickTransfer] Failed to select Remove from Company Chest context menu.");
-            return false;
-        }
-    }
-
-    // Tab buttons report params 1..5 for item compartments and 6 for crystals.
-    private bool TryMapCompanyChestTabParamToPage(int eventParam, out InventoryType page)
-    {
-        page = default;
-        if (eventParam == 6)
-        {
-            page = InventoryType.FreeCompanyCrystals;
-            return true;
-        }
-
-        if (eventParam < 1 || eventParam > CompanyChestItemPages.Length)
+        var agent = AgentFreeCompanyChest.Instance();
+        if (agent == null)
         {
             return false;
         }
 
-        page = CompanyChestItemPages[eventParam - 1];
+        AtkValue result = default;
+        agent->ReceiveEvent(&result, null, 0, 5); // "Remove" in the chest's item menu
         return true;
     }
 }

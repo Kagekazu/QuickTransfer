@@ -6,8 +6,6 @@ internal enum PendingNumericKind
     None,
     Store,
     Remove,
-    Move,
-    Split,
     Trade,
     Sell
 }
@@ -30,7 +28,6 @@ internal struct CompanyChestDepositState
 internal struct CompanyChestOrganizeState
 {
     public bool Active;
-    public uint OwnerAddonId;
     public long NextAttemptAtMs;
     public long ExpiresAtMs;
     public int Steps;

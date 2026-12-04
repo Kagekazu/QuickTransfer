@@ -1,16 +1,9 @@
 using Dalamud.Game.ClientState.Keys;
-using ECommons;
-using System.Diagnostics;
-using System.Runtime.InteropServices;
+using FFXIVClientStructs.FFXIV.Client.System.Input;
 namespace QuickTransfer.Framework;
 
-public static partial class ModifierBindings
+public static class ModifierBindings
 {
-    internal const int VkMiddleButton = 0x04;
-    internal const int VkXButton1 = 0x05;
-    internal const int VkXButton2 = 0x06;
-    private const byte MiddleButtonEventMask = 0x04;
-
     public static readonly VirtualKey[] AllowedModifiers =
     [
         VirtualKey.SHIFT,
@@ -29,53 +22,13 @@ public static partial class ModifierBindings
     public static VirtualKey SanitizeModifier(VirtualKey key) =>
         Array.IndexOf(AllowedModifiers, key) >= 0 ? key : VirtualKey.SHIFT;
 
-    public static bool IsMiddleClickEdge(
-        bool mDown,
-        bool prevM,
-        bool x1Down,
-        bool prevX1,
-        bool x2Down,
-        bool prevX2,
-        Configuration configuration)
-    {
-        if (configuration.MiddleClickUseMButton && mDown && !prevM)
-        {
-            return true;
-        }
-
-        if (configuration.MiddleClickUseXButton1 && x1Down && !prevX1)
-        {
-            return true;
-        }
-
-        return configuration.MiddleClickUseXButton2 && x2Down && !prevX2;
-    }
-
-    public static bool IsMiddleClickEventMask(byte mouseButtonId, byte dragDropMouseButtonId, Configuration configuration) =>
-        configuration.MiddleClickUseMButton &&
-        ((mouseButtonId & MiddleButtonEventMask) != 0 || (dragDropMouseButtonId & MiddleButtonEventMask) != 0);
-
-    // Side buttons carry no event mask, so a button counts only right after its press; a held push-to-talk key does not.
-    public static bool IsMiddleClickPressed(
-        Configuration configuration,
-        byte mouseButtonId,
-        byte dragDropMouseButtonId,
-        bool middleFreshPress,
-        bool x1FreshPress,
-        bool x2FreshPress) =>
-        IsMiddleClickEventMask(mouseButtonId, dragDropMouseButtonId, configuration) ||
-        configuration.MiddleClickUseMButton && middleFreshPress ||
-        configuration.MiddleClickUseXButton1 && x1FreshPress ||
-        configuration.MiddleClickUseXButton2 && x2FreshPress;
-
-    public static bool IsFreshPress(bool isDown, bool wasDownLastFrame, long pressedAtMs, long nowMs, long freshWindowMs = 250) =>
-        isDown && (!wasDownLastFrame || nowMs - pressedAtMs <= freshWindowMs);
+    public static bool IsSortClick(Configuration configuration, MouseButtonFlags pressed) =>
+        configuration.EnableMiddleClickSort &&
+        (configuration.MiddleClickUseMButton && pressed.HasFlag(MouseButtonFlags.MBUTTON) ||
+         configuration.MiddleClickUseXButton1 && pressed.HasFlag(MouseButtonFlags.XBUTTON1) ||
+         configuration.MiddleClickUseXButton2 && pressed.HasFlag(MouseButtonFlags.XBUTTON2));
 
     public static string FormatRightClickBinding(VirtualKey modifier) => $"{GetDisplayName(modifier)} + Right-click";
-
-    public static bool IsMiddleClickConfigured(Configuration configuration) =>
-        configuration.EnableMiddleClickSort &&
-        (configuration.MiddleClickUseMButton || configuration.MiddleClickUseXButton1 || configuration.MiddleClickUseXButton2);
 
     public static string FormatMiddleClickBinding(Configuration configuration)
     {
@@ -130,69 +83,5 @@ public static partial class ModifierBindings
         }
 
         return false;
-    }
-
-    internal static bool IsMouseButtonDown(int virtualKey)
-    {
-        try
-        {
-            return GenericHelpers.IsKeyPressed(virtualKey);
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    internal static bool TryGetClientCursorPos(out short x, out short y)
-    {
-        x = 0;
-        y = 0;
-        try
-        {
-            if (!GetCursorPos(out var p))
-            {
-                return false;
-            }
-
-            var hwnd = Process.GetCurrentProcess().MainWindowHandle;
-            if (hwnd == nint.Zero)
-            {
-                return false;
-            }
-
-            if (!ScreenToClient(hwnd, ref p))
-            {
-                return false;
-            }
-
-            if (p.X < short.MinValue || p.X > short.MaxValue || p.Y < short.MinValue || p.Y > short.MaxValue)
-            {
-                return false;
-            }
-
-            x = (short)p.X;
-            y = (short)p.Y;
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool GetCursorPos(out Point lpPoint);
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool ScreenToClient(nint hWnd, ref Point lpPoint);
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Point
-    {
-        public int X;
-        public int Y;
     }
 }

@@ -32,14 +32,6 @@ internal static unsafe class InventoryHelpers
         InventoryType.Inventory4
     ];
 
-    public static readonly InventoryType[] SaddlebagInventoryTypes =
-    [
-        InventoryType.SaddleBag1,
-        InventoryType.SaddleBag2,
-        InventoryType.PremiumSaddleBag1,
-        InventoryType.PremiumSaddleBag2
-    ];
-
     public static readonly InventoryType[] RetainerInventoryTypes =
     [
         InventoryType.RetainerPage1,
@@ -51,30 +43,12 @@ internal static unsafe class InventoryHelpers
         InventoryType.RetainerPage7
     ];
 
-    public static readonly InventoryType[] ArmouryInventoryTypes =
-    [
-        InventoryType.ArmoryMainHand,
-        InventoryType.ArmoryOffHand,
-        InventoryType.ArmoryHead,
-        InventoryType.ArmoryBody,
-        InventoryType.ArmoryHands,
-        InventoryType.ArmoryWaist,
-        InventoryType.ArmoryLegs,
-        InventoryType.ArmoryFeets,
-        InventoryType.ArmoryEar,
-        InventoryType.ArmoryNeck,
-        InventoryType.ArmoryWrist,
-        InventoryType.ArmoryRings,
-        InventoryType.ArmorySoulCrystal
-    ];
-
     private static readonly HashSet<InventoryType> CompanyChestTypes =
     [
         .. Enum.GetValues<InventoryType>()
             .Where(t => Enum.GetName(t)?.StartsWith("FreeCompanyPage", StringComparison.OrdinalIgnoreCase) == true)
     ];
 
-    private static readonly Dictionary<uint, uint> StackSizeCache = [];
     private static readonly Dictionary<uint, ChestSortParts> ItemSortPartsCache = [];
     private static readonly Lazy<Dictionary<uint, (uint BaseParam, byte Grade)>> MateriaSortLookup = new(BuildMateriaSortLookup);
 
@@ -92,9 +66,6 @@ internal static unsafe class InventoryHelpers
 
     public static bool IsCompanyChestDepositSourceType(InventoryType inventoryType)
         => IsPlayerInventoryType(inventoryType) || IsArmouryType(inventoryType) || IsPlayerCrystalsType(inventoryType);
-
-    public static bool IsCompanyChestDestinationType(InventoryType inventoryType)
-        => IsCompanyChestType(inventoryType) || inventoryType == InventoryType.FreeCompanyCrystals;
 
     public static bool IsArmouryType(InventoryType inventoryType)
         => inventoryType is
@@ -131,13 +102,6 @@ internal static unsafe class InventoryHelpers
 
     public static bool IsCompanyChestType(InventoryType inventoryType)
         => CompanyChestTypes.Contains(inventoryType);
-
-    public static bool IsSortableContainerType(InventoryType inventoryType)
-        => IsPlayerInventoryType(inventoryType) ||
-           IsArmouryType(inventoryType) ||
-           IsSaddlebagType(inventoryType) ||
-           IsRetainerType(inventoryType) ||
-           IsCompanyChestType(inventoryType);
 
     private static AtkUnitManager* UnitManager
     {
@@ -197,7 +161,7 @@ internal static unsafe class InventoryHelpers
         }
     }
 
-    public static bool TryGetVisibleAddon(string addonName, out AtkUnitBase* addon, int maxIndex = 6)
+    public static bool TryGetVisibleAddon(string addonName, out AtkUnitBase* addon)
     {
         addon = null;
         if (string.IsNullOrEmpty(addonName))
@@ -205,8 +169,7 @@ internal static unsafe class InventoryHelpers
             return false;
         }
 
-        var limit = Math.Max(1, maxIndex);
-        for (var i = 1; i <= limit; i++)
+        for (var i = 1; i <= 6; i++)
         {
             var candidate = GetAddonByName(addonName, i);
             if (candidate == null || !candidate->IsVisible)
@@ -266,7 +229,7 @@ internal static unsafe class InventoryHelpers
         => IsAnyAddonVisible(QuickTransferConstants.FreeCompanyChestAddonName);
 
     public static bool IsTradeOpen()
-        => IsAnyAddonVisible("Trade", "TradeWindow");
+        => IsAnyAddonVisible("Trade");
 
     public static bool IsVendorOpen()
         => IsAnyAddonVisible("Shop");
@@ -371,40 +334,7 @@ internal static unsafe class InventoryHelpers
     }
 
     public static uint GetItemStackSize(uint itemId)
-    {
-        try
-        {
-            if (itemId == 0)
-            {
-                return 1;
-            }
-
-            lock (StackSizeCache)
-            {
-                if (StackSizeCache.TryGetValue(itemId, out var cached))
-                {
-                    return cached;
-                }
-            }
-
-            if (!GenericHelpers.TryGetRow(itemId, out Item row) || row.RowId == 0)
-            {
-                return 999;
-            }
-
-            var result = row.StackSize <= 0 ? 1U : row.StackSize;
-            lock (StackSizeCache)
-            {
-                StackSizeCache[itemId] = result;
-            }
-
-            return result;
-        }
-        catch
-        {
-            return 999;
-        }
-    }
+        => GenericHelpers.TryGetRow(itemId, out Item row) ? Math.Max(1, row.StackSize) : 999;
 
     // Approximates the in-game ordering: UI category order, then materia stat and grade, then item id and HQ.
     public static ChestSortKey GetChestSortKey(uint itemId, bool isHq)

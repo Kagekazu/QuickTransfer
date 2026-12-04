@@ -1,28 +1,27 @@
-using Dalamud.Game;
+using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using System.Text.RegularExpressions;
-using Addon = Lumina.Excel.Sheets.Addon;
-using AtkValueType = FFXIVClientStructs.FFXIV.Component.GUI.AtkValueType;
 using Callback = ECommons.Automation.Callback;
 
 namespace QuickTransfer.Framework;
 
-internal static unsafe partial class ContextMenuHandler
+internal static unsafe class ContextMenuHandler
 {
-    public enum AutoContextAction
+    // Values are the game's row ids in AgentInventoryContext.EventIds; chest items use another menu.
+    public enum AutoContextAction : byte
     {
-        AddAllToSaddlebag,
-        RemoveAllFromSaddlebag,
-        PlaceInArmouryChest,
-        ReturnToInventory,
-        EntrustToRetainer,
-        RetrieveFromRetainer,
-        RemoveFromCompanyChest,
-        Split,
-        Sort,
-        Trade,
-        Sell
+        Sell = 1,
+        Trade = 3,
+        EntrustToRetainer = 18,
+        RetrieveFromRetainer = 19,
+        Split = 28,
+        PlaceInArmouryChest = 37,
+        ReturnToInventory = 38,
+        Sort = 40,
+        AddAllToSaddlebag = 56,
+        RemoveAllFromSaddlebag = 58,
+        UndoSort = 61,
+        RemoveFromCompanyChest = 255
     }
 
     public enum ModifierMode
@@ -32,189 +31,14 @@ internal static unsafe partial class ContextMenuHandler
         Alt
     }
 
-    // Each menu row is assigned to the first action it matches in this order; Trade rows are also checked against Sell.
-    private static readonly AutoContextAction[] MatchOrder =
-    [
-        AutoContextAction.RemoveAllFromSaddlebag,
-        AutoContextAction.RemoveFromCompanyChest,
-        AutoContextAction.AddAllToSaddlebag,
-        AutoContextAction.PlaceInArmouryChest,
-        AutoContextAction.ReturnToInventory,
-        AutoContextAction.EntrustToRetainer,
-        AutoContextAction.RetrieveFromRetainer,
-        AutoContextAction.Split,
-        AutoContextAction.Trade,
-        AutoContextAction.Sell
-    ];
-
-    private const string UndoSortLabel = "Undo Sort";
-
-    private static readonly (AutoContextAction Action, string Label)[] EnglishLabels =
-    [
-        (AutoContextAction.AddAllToSaddlebag, "Add All to Saddlebag"),
-        (AutoContextAction.RemoveAllFromSaddlebag, "Remove All from Saddlebag"),
-        (AutoContextAction.RemoveAllFromSaddlebag, "Remove All"),
-        (AutoContextAction.PlaceInArmouryChest, "Place in Armoury Chest"),
-        (AutoContextAction.ReturnToInventory, "Return to Inventory"),
-        (AutoContextAction.EntrustToRetainer, "Entrust to Retainer"),
-        (AutoContextAction.RetrieveFromRetainer, "Retrieve from Retainer"),
-        (AutoContextAction.RemoveFromCompanyChest, "Remove"),
-        (AutoContextAction.Split, "Split"),
-        (AutoContextAction.Sort, "Sort"),
-        (AutoContextAction.Trade, "Trade"),
-        (AutoContextAction.Sell, "Sell")
-    ];
-
-    private static Dictionary<AutoContextAction, HashSet<string>> knownLabels = BuildLabelSets([]);
-    private static readonly HashSet<string> undoSortLabels = new([UndoSortLabel], StringComparer.OrdinalIgnoreCase);
-
-    // Menu rows show the client-language text of Addon sheet rows, so each English label is mapped
-    // to the rows with that English text and their local text is accepted too.
-    public static void LoadLocalizedLabels()
-    {
-        if (Svc.Data.Language == ClientLanguage.English)
-        {
-            return;
-        }
-
-        try
-        {
-            HashSet<string> wanted = new(EnglishLabels.Select(l => l.Label).Append(UndoSortLabel), StringComparer.OrdinalIgnoreCase);
-            Dictionary<string, List<uint>> rowsByEnglish = [with(StringComparer.OrdinalIgnoreCase)];
-            foreach (var row in Svc.Data.GetExcelSheet<Addon>(ClientLanguage.English))
-            {
-                var text = NormalizeLabel(row.Text.ExtractText());
-                if (wanted.Contains(text))
-                {
-                    if (!rowsByEnglish.TryGetValue(text, out var ids))
-                    {
-                        rowsByEnglish[text] = ids = [];
-                    }
-
-                    ids.Add(row.RowId);
-                }
-            }
-
-            var localSheet = Svc.Data.GetExcelSheet<Addon>();
-            IEnumerable<string> Localize(string english)
-                => rowsByEnglish.TryGetValue(english, out var ids)
-                    ? ids.Select(id => localSheet.TryGetRow(id, out var r) ? NormalizeLabel(r.Text.ExtractText()) : string.Empty).Where(s => s.Length > 0)
-                    : [];
-
-            knownLabels = BuildLabelSets(EnglishLabels.SelectMany(l => Localize(l.Label).Select(local => (l.Action, local))));
-            undoSortLabels.UnionWith(Localize(UndoSortLabel));
-
-            Svc.Log.Information(
-                $"[QuickTransfer] Context menu labels for {Svc.Data.Language}: " +
-                string.Join("; ", knownLabels.Select(kv => $"{kv.Key}=[{string.Join(", ", kv.Value)}]")) +
-                $"; UndoSort=[{string.Join(", ", undoSortLabels)}]");
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Warning(ex, "[QuickTransfer] Failed to load localized context menu labels; only English labels will match.");
-        }
-    }
-
-    public static bool IsKnownLabel(AutoContextAction action, string menuText)
-        => knownLabels.TryGetValue(action, out var labels) && labels.Contains(NormalizeLabel(menuText));
-
-    public static bool IsUndoSortLabel(string menuText) => undoSortLabels.Contains(NormalizeLabel(menuText));
-
-    private static Dictionary<AutoContextAction, HashSet<string>> BuildLabelSets(IEnumerable<(AutoContextAction Action, string Label)> extra)
-    {
-        Dictionary<AutoContextAction, HashSet<string>> sets = [];
-        foreach (var (action, label) in EnglishLabels.Concat(extra))
-        {
-            if (!sets.TryGetValue(action, out var set))
-            {
-                sets[action] = set = [with(StringComparer.OrdinalIgnoreCase)];
-            }
-
-            set.Add(label);
-        }
-
-        return sets;
-    }
-
-    // Raw menu strings can still carry SeString payloads (e.g. soft hyphens in German labels).
-    private static string NormalizeLabel(string text)
-        => SeStringPayload().Replace(text, string.Empty).Trim();
-
-    [GeneratedRegex(@"\u0002[\s\S]*?\u0003|\u00AD|\0")]
-    private static partial Regex SeStringPayload();
-
-    public static bool ContextLabelMatches(AutoContextAction desiredAction, string menuText)
-    {
-        if (IsKnownLabel(desiredAction, menuText))
-        {
-            return true;
-        }
-
-        var t = menuText.Trim();
-        static bool Has(string s, string needle) => s.Contains(needle, StringComparison.OrdinalIgnoreCase);
-
-        return desiredAction switch
-        {
-            AutoContextAction.AddAllToSaddlebag =>
-                t.Equals("Add All to Saddlebag", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Add All") && Has(t, "Saddlebag"),
-
-            AutoContextAction.RemoveAllFromSaddlebag =>
-                t.Equals("Remove All from Saddlebag", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Remove All") && Has(t, "Saddlebag") ||
-                Has(t, "Remove") && Has(t, "Saddlebag") ||
-                t.Equals("Remove All", StringComparison.OrdinalIgnoreCase) ||
-                (Has(t, "Retrieve") || Has(t, "Take out")) && Has(t, "Saddlebag"),
-
-            AutoContextAction.PlaceInArmouryChest =>
-                t.Equals("Place in Armoury Chest", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Place") && (Has(t, "Armoury") || Has(t, "Armory")) && Has(t, "Chest"),
-
-            AutoContextAction.ReturnToInventory =>
-                t.Equals("Return to Inventory", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Return") && Has(t, "Inventory"),
-
-            AutoContextAction.EntrustToRetainer =>
-                t.Equals("Entrust to Retainer", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Entrust") && Has(t, "Retainer"),
-
-            AutoContextAction.RetrieveFromRetainer =>
-                t.Equals("Retrieve from Retainer", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Retrieve") && Has(t, "Retainer"),
-
-            AutoContextAction.RemoveFromCompanyChest =>
-                t.Equals("Remove", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Remove") && (Has(t, "Company") || Has(t, "Chest")) ||
-                Has(t, "Withdraw") && (Has(t, "Company") || Has(t, "Chest")),
-
-            AutoContextAction.Split =>
-                t.StartsWith("Split", StringComparison.OrdinalIgnoreCase),
-
-            AutoContextAction.Sort =>
-                t.StartsWith("Sort", StringComparison.OrdinalIgnoreCase),
-
-            AutoContextAction.Trade =>
-                t.StartsWith("Trade", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Trade") && Has(t, "Item"),
-
-            AutoContextAction.Sell =>
-                t.StartsWith("Sell", StringComparison.OrdinalIgnoreCase) ||
-                Has(t, "Sell") && Has(t, "Item"),
-
-            var _ => false
-        };
-    }
-
     public static bool TryAutoSelectFromAgent(
         AgentInventoryContext* agent,
         ModifierMode mode,
         Configuration configuration,
-        out string chosenText,
-        out int chosenIndex,
+        out AutoContextAction chosen,
         ref long pendingCloseContextMenuAtMs)
     {
-        chosenText = string.Empty;
-        chosenIndex = -1;
+        chosen = default;
 
         AtkUnitBase* addon = null;
         try
@@ -234,14 +58,7 @@ internal static unsafe partial class ContextMenuHandler
             addon = InventoryHelpers.GetAddonByName(QuickTransferConstants.ContextMenuAddonName);
         }
 
-        return addon is not null && TryAutoSelectAndClose(
-            agent,
-            addon,
-            mode,
-            configuration,
-            out chosenText,
-            out chosenIndex,
-            ref pendingCloseContextMenuAtMs);
+        return addon is not null && TryAutoSelectAndClose(agent, addon, mode, configuration, out chosen, ref pendingCloseContextMenuAtMs);
     }
 
     public static void TryCloseCurrentContextMenu(AgentInventoryContext* agent)
@@ -290,70 +107,51 @@ internal static unsafe partial class ContextMenuHandler
         AtkUnitBase* contextMenuAddon,
         ModifierMode mode,
         Configuration configuration,
-        out string chosenText,
-        out int chosenIndex,
+        out AutoContextAction chosen,
         ref long pendingCloseContextMenuAtMs)
     {
-        chosenText = string.Empty;
-        chosenIndex = -1;
-
-        var items = ReadMenuItems(agent, 64);
-        if (items.Count == 0)
+        var rows = ReadMenuRows(agent);
+        chosen = PickAction(rows, mode, configuration, OpenWindows.Current());
+        if (chosen == default)
         {
             return false;
         }
 
-        var found = ClassifyMenuItems(items);
-        var menuHasRetainerRows = found.ContainsKey(AutoContextAction.EntrustToRetainer) || found.ContainsKey(AutoContextAction.RetrieveFromRetainer);
-        foreach (var action in GetActionPreference(mode, configuration, OpenWindows.Current(), menuHasRetainerRows))
+        if (chosen == AutoContextAction.Split && configuration.AutoConfirmCompanyChestQuantity)
         {
-            if (!found.TryGetValue(action, out var hit))
-            {
-                continue;
-            }
-
-            Callback.Fire(contextMenuAddon, false, 0, hit.Index, 0U, 0, 0);
-
-            // Split and Trade open a follow-up dialog; closing the menu immediately can cancel it.
-            if (ContextLabelMatches(AutoContextAction.Split, hit.Text) ||
-                ContextLabelMatches(AutoContextAction.Trade, hit.Text))
-            {
-                pendingCloseContextMenuAtMs = Environment.TickCount64 + 3000;
-            }
-            else
-            {
-                CloseContextMenuAddon(agent, contextMenuAddon);
-            }
-
-            chosenText = hit.Text;
-            chosenIndex = hit.Index;
+            SplitInHalf(agent);
+            CloseContextMenuAddon(agent, contextMenuAddon);
             return true;
         }
 
-        return false;
-    }
+        Callback.Fire(contextMenuAddon, false, 0, rows.IndexOf(chosen), 0U, 0, 0);
 
-    public static Dictionary<AutoContextAction, (int Index, string Text)> ClassifyMenuItems(IEnumerable<(int Index, string Text)> items)
-    {
-        Dictionary<AutoContextAction, (int Index, string Text)> found = [];
-        foreach (var (index, text) in items)
+        // Split and Trade open a follow-up dialog; closing the menu immediately can cancel it.
+        if (chosen is AutoContextAction.Split or AutoContextAction.Trade)
         {
-            foreach (var action in MatchOrder)
-            {
-                if (found.ContainsKey(action) || !ContextLabelMatches(action, text))
-                {
-                    continue;
-                }
-
-                found[action] = (index, text);
-                if (action != AutoContextAction.Trade)
-                {
-                    break;
-                }
-            }
+            pendingCloseContextMenuAtMs = Environment.TickCount64 + 3000;
+        }
+        else
+        {
+            CloseContextMenuAddon(agent, contextMenuAddon);
         }
 
-        return found;
+        return true;
+    }
+
+    public static AutoContextAction PickAction(List<AutoContextAction> rows, ModifierMode mode, Configuration configuration, OpenWindows open)
+    {
+        var menuHasRetainerRows = rows.Contains(AutoContextAction.EntrustToRetainer) || rows.Contains(AutoContextAction.RetrieveFromRetainer);
+        return GetActionPreference(mode, configuration, open, menuHasRetainerRows).FirstOrDefault(rows.Contains);
+    }
+
+    private static void SplitInHalf(AgentInventoryContext* agent)
+    {
+        var item = agent->TargetInventorySlot;
+        if (item != null && item->GetQuantity() > 1)
+        {
+            InventoryManager.Instance()->SplitItem(agent->TargetInventoryId, (ushort)agent->TargetInventorySlotId, (int)item->GetQuantity() / 2);
+        }
     }
 
     // The settings window's live "right now" lines read this too, so they always match what a click does.
@@ -427,76 +225,37 @@ internal static unsafe partial class ContextMenuHandler
             ? "Between inventory and Armoury Chest"
             : "Off until a saddlebag, retainer or FC chest is open";
 
-    public static bool TrySelectSortAndClose(AgentInventoryContext* agent, AtkUnitBase* contextMenuAddon, out string chosenText, out int chosenIndex)
+    public static bool TrySelectSortAndClose(AgentInventoryContext* agent, AtkUnitBase* contextMenuAddon, out AutoContextAction chosen)
     {
-        chosenText = string.Empty;
-        chosenIndex = -1;
-
-        var hasUndoSort = false;
-        foreach (var (index, text) in ReadMenuItems(agent, 64))
-        {
-            if (IsUndoSortLabel(text))
-            {
-                hasUndoSort = true;
-            }
-
-            if (!ContextLabelMatches(AutoContextAction.Sort, text))
-            {
-                continue;
-            }
-
-            Callback.Fire(contextMenuAddon, false, 0, index, 0U, 0, 0);
-            CloseContextMenuAddon(agent, contextMenuAddon);
-            chosenText = text;
-            chosenIndex = index;
-            return true;
-        }
+        var rows = ReadMenuRows(agent);
+        var sortRow = rows.IndexOf(AutoContextAction.Sort);
 
         // Only "Undo Sort" is offered when the container is already sorted.
-        if (hasUndoSort)
+        chosen = sortRow >= 0 ? AutoContextAction.Sort : AutoContextAction.UndoSort;
+        if (sortRow < 0 && !rows.Contains(AutoContextAction.UndoSort))
         {
-            CloseContextMenuAddon(agent, contextMenuAddon);
-            chosenText = "Already sorted";
-            return true;
+            return false;
         }
 
-        return false;
+        if (sortRow >= 0)
+        {
+            Callback.Fire(contextMenuAddon, false, 0, sortRow, 0U, 0, 0);
+        }
+
+        CloseContextMenuAddon(agent, contextMenuAddon);
+        return true;
     }
 
-    public static void DebugDumpContextMenu(AgentInventoryContext* agent, int maxItems)
+    public static string DescribeMenu(AgentInventoryContext* agent) => string.Join(", ", ReadMenuRows(agent));
+
+    private static List<AutoContextAction> ReadMenuRows(AgentInventoryContext* agent)
     {
-        try
+        List<AutoContextAction> rows = [];
+        for (var i = 0; i < agent->ContextItemCount && agent->ContexItemStartIndex + i < agent->EventIds.Length; i++)
         {
-            foreach (var (index, text) in ReadMenuItems(agent, maxItems))
-            {
-                Svc.Log.Information($"[QuickTransfer] Menu idx={index}: '{text}'");
-            }
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Warning(ex, "[QuickTransfer] Failed to dump context menu.");
-        }
-    }
-
-    private static List<(int Index, string Text)> ReadMenuItems(AgentInventoryContext* agent, int maxItems)
-    {
-        List<(int Index, string Text)> items = [];
-        var max = Math.Min(Math.Min(agent->ContextItemCount, 64), maxItems);
-        for (var i = 0; i < max; i++)
-        {
-            var param = agent->EventParams[agent->ContexItemStartIndex + i];
-            if (param.Type is not (AtkValueType.String or AtkValueType.ManagedString))
-            {
-                continue;
-            }
-
-            var text = AtkValueHelpers.ReadAtkValueString(param);
-            if (!string.IsNullOrWhiteSpace(text))
-            {
-                items.Add((i, text));
-            }
+            rows.Add((AutoContextAction)agent->EventIds[agent->ContexItemStartIndex + i]);
         }
 
-        return items;
+        return rows;
     }
 }

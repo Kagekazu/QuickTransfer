@@ -1,3 +1,4 @@
+using FFXIVClientStructs.FFXIV.Client.Game;
 using QuickTransfer.Framework;
 using Xunit;
 
@@ -132,23 +133,22 @@ public class CompanyChestPlannerTests
     }
 
     [Theory]
-    [InlineData("Another player is using the chest.", true)]
-    [InlineData("unable to store item.", true)]
-    [InlineData("Unable to complete company chest action.", true)]
-    [InlineData("You obtain a Potion.", false)]
-    [InlineData("", false)]
-    public void BusyText_MatchesOnlyChestBusyLines(string text, bool expected)
-        => Assert.Equal(expected, CompanyChestPlanner.IsBusyText(text));
+    [InlineData(1873, true)]
+    [InlineData(1874, true)]
+    [InlineData(1861, true)]
+    [InlineData(1866, false)] // bound item
+    [InlineData(1869, false)] // stack in the chest is full
+    public void BusyLogMessage_IgnoresRefusedItems(uint id, bool expected)
+        => Assert.Equal(expected, CompanyChestPlanner.IsBusyLogMessage(id));
 
     [Theory]
-    [InlineData(true, true, 1, 99_999, false)]
-    [InlineData(true, false, 1, 99_999, false)]
-    [InlineData(false, true, 1000, 1001, true)]
-    [InlineData(false, false, 1000, 2000, false)]
-    [InlineData(false, false, 1000, 2500, true)]
-    [InlineData(false, false, 0, 99_999, false)]
-    public void MoveBuffers_AreNeverFreedUnderAnOpenPrompt(bool inputVisible, bool sawInput, long createdAt, long now, bool expected)
-        => Assert.Equal(expected, CompanyChestPlanner.ShouldReleaseMoveBuffers(inputVisible, sawInput, createdAt, now));
+    [InlineData(0, 0, InventoryType.FreeCompanyPage1)]
+    [InlineData(0, 4, InventoryType.FreeCompanyPage5)]
+    [InlineData(1, 3, InventoryType.FreeCompanyCrystals)]
+    [InlineData(2, 0, null)]
+    [InlineData(0, 5, null)]
+    public void OpenPage_FollowsTheSectionAndTab(byte section, byte tab, InventoryType? expected)
+        => Assert.Equal(expected, CompanyChestPlanner.GetOpenPage(section, tab));
 
     private static ChestSortKey Key(uint id) => new(0, 0, 0, 0, id, false);
 }

@@ -7,13 +7,10 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using ECommons;
 using ECommons.EzHookManager;
-using ECommons.Interop;
 using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using System.Runtime.InteropServices;
-using AtkValueType = FFXIVClientStructs.FFXIV.Component.GUI.AtkValueType;
 using AutoContextAction = QuickTransfer.Framework.ContextMenuHandler.AutoContextAction;
 using ModifierMode = QuickTransfer.Framework.ContextMenuHandler.ModifierMode;
 
@@ -23,9 +20,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
 {
     private const long DeferredRequestTimeoutMs = 1500;
 
-    private readonly Dictionary<int, Dictionary<int, InventoryType>> companyChestSelectedTabCandidates = [];
-    private readonly Dictionary<uint, (InventoryType Type, int Slot, int A4)> lastGoodContextTargetByAddonId = [];
-    private readonly Dictionary<(uint OwnerAddonId, uint InventoryType), int> observedContextA4 = [];
     private readonly IDalamudPluginInterface pluginInterface = pluginInterface;
     private readonly WindowSystem windowSystem = new("QuickTransfer");
     private EzHook<AgentInventoryContext.Delegates.OpenForItemSlot>? openForItemSlotHook;
@@ -36,38 +30,19 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
     private CompanyChestOrganizeState companyChestOrganize;
     private int companyChestBusyHits;
     private long companyChestBusyUntilMs;
-    private int companyChestSelectedTabAtkValueIndex = -1;
 
     private long lastActionTickMs;
     private long lastShiftSeenMs;
     private long lastCtrlSeenMs;
     private long lastAltSeenMs;
-    private bool lastVkMButtonDown;
-    private bool lastVkX1ButtonDown;
-    private bool lastVkX2ButtonDown;
-    private long lastMButtonPressMs;
-    private long lastX1ButtonPressMs;
-    private long lastX2ButtonPressMs;
     private long lastMiddleClickSortMs;
 
-    private (string AddonName, uint AddonId, long SeenAtMs)? lastHoverAddon;
-    private string lastHoverAddonName = string.Empty;
-    private (nint DdiPtr, uint AddonId, long SeenAtMs)? lastHoverDdi;
-    private (InventoryType Page, uint AddonId, long SeenAtMs)? lastHoverCompanyChestPage;
-    private (InventoryType Page, uint AddonId, long SeenAtMs)? lastSelectedCompanyChestPage;
-
-    private bool debugPrintedReceiveEventHook;
     private long lastCompanyChestOrganizeSkipLogMs;
     private string lastCompanyChestOrganizeSkipReason = string.Empty;
-    private long lastCursorHitTestLogMs;
-    private long lastFcChestTabUnmappedLogMs;
-    private long lastObservedA4LogMs;
-    private long lastReceiveEventDebugLogMs;
 
     private (string AddonName, long EnqueuedAtMs, ModifierMode Mode)? pendingDeferredDefaultMenu;
     private (nint AgentPtr, nint AddonPtr, long EnqueuedAtMs, ModifierMode Mode)? pendingDeferredMenuClick;
     private (nint AgentPtr, nint AddonPtr, long EnqueuedAtMs)? pendingDeferredSortMenuClick;
-    private (InventoryType Type, int Slot, uint AddonId, long EnqueuedAtMs)? pendingMiddleClickSortRequest;
     private long pendingMiddleClickSortUntilMs;
     private long pendingCloseContextMenuAtMs;
     private long suppressContextMenuUntilMs;
@@ -75,18 +50,8 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
 
     private PendingNumericKind pendingNumericKind;
     private long pendingNumericConfirmUntilMs;
-    private uint pendingNumericDesired;
     private bool pendingNumericHalf;
-    private bool pendingNumericValueSet;
-    private long pendingNumericValueSetAtMs;
-    private uint pendingSplitExpectedMax;
-    private long pendingSplitExpectedUntilMs;
-
-    // HandleItemMove buffers must outlive the call when the game opens an InputNumeric prompt for the move.
-    private nint pendingMoveAtkValuesPtr;
-    private nint pendingMoveOutValuePtr;
-    private long pendingMoveCreatedAtMs;
-    private bool pendingMoveSawInputNumeric;
+    private long pendingNumericSeenAtMs;
 
     public Configuration Configuration { get; private set; } = null!;
 
@@ -101,9 +66,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         Configuration.Initialize(Svc.PluginInterface);
         MigrateConfiguration();
         Configuration.SanitizeKeybindings();
-
-        ContextMenuHandler.LoadLocalizedLabels();
-        LoadCompanyChestBusyLogMessageIds();
 
         pluginUi = new(Configuration);
         windowSystem.AddWindow(pluginUi);
@@ -122,19 +84,9 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         Svc.ContextMenu.OnMenuOpened += OnContextMenuOpened;
         Svc.Framework.Update += OnFrameworkUpdate;
 
-        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreSetup, QuickTransferConstants.InputNumericAddonName, OnInputNumericPreSetup);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreDraw, QuickTransferConstants.ContextMenuAddonName, OnAddonPreDraw);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreDraw, QuickTransferConstants.InputNumericAddonName, OnAddonPreDraw);
-        foreach (var name in QuickTransferConstants.AllContainerAddonNames)
-        {
-            Svc.AddonLifecycle.RegisterListener(AddonEvent.PreReceiveEvent, name, OnAddonReceiveEvent);
-        }
-
-        Svc.Chat.ChatMessage += OnChatMessage;
-        if (companyChestBusyLogMessageIds.Count > 0)
-        {
-            Svc.Chat.LogMessage += OnLogMessage;
-        }
+        Svc.Chat.LogMessage += OnLogMessage;
 
         Svc.Log.Information($"Loaded {Svc.PluginInterface.Manifest.Name}.");
         Svc.Log.Information(
@@ -166,15 +118,9 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         {
             Svc.Framework.Update -= OnFrameworkUpdate;
             Svc.ContextMenu.OnMenuOpened -= OnContextMenuOpened;
-            Svc.Chat.ChatMessage -= OnChatMessage;
             Svc.Chat.LogMessage -= OnLogMessage;
-            Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreSetup, QuickTransferConstants.InputNumericAddonName, OnInputNumericPreSetup);
             Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreDraw, QuickTransferConstants.ContextMenuAddonName, OnAddonPreDraw);
             Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreDraw, QuickTransferConstants.InputNumericAddonName, OnAddonPreDraw);
-            foreach (var name in QuickTransferConstants.AllContainerAddonNames)
-            {
-                Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreReceiveEvent, name, OnAddonReceiveEvent);
-            }
 
             Svc.PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
             Svc.PluginInterface.UiBuilder.OpenConfigUi -= OpenConfigUi;
@@ -188,7 +134,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
             Svc.Log.Warning(ex, "[QuickTransfer] Error while unregistering during dispose.");
         }
 
-        // Move buffers are deliberately leaked: a quantity prompt left open at unload still reads them.
         ECommonsMain.Dispose();
         return ValueTask.CompletedTask;
     }
@@ -266,9 +211,7 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
 
         pendingNumericConfirmUntilMs = now + windowMs;
         pendingNumericKind = kind;
-        pendingNumericValueSet = false;
-        pendingNumericValueSetAtMs = 0;
-        pendingNumericDesired = 0;
+        pendingNumericSeenAtMs = 0;
         pendingNumericHalf = half;
         if (suppressMs > 0)
         {
@@ -280,12 +223,8 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
     {
         pendingNumericConfirmUntilMs = 0;
         pendingNumericKind = PendingNumericKind.None;
-        pendingNumericValueSet = false;
-        pendingNumericValueSetAtMs = 0;
-        pendingNumericDesired = 0;
+        pendingNumericSeenAtMs = 0;
         pendingNumericHalf = false;
-        pendingSplitExpectedMax = 0;
-        pendingSplitExpectedUntilMs = 0;
         if (restoreInputNumericAlpha)
         {
             suppressInputNumericUntilMs = 0;
@@ -298,24 +237,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         {
             Svc.Log.Information($"[QuickTransfer] {message}");
         }
-    }
-
-    private void ReleasePendingMoveBuffers()
-    {
-        if (pendingMoveOutValuePtr != 0)
-        {
-            Marshal.FreeHGlobal(pendingMoveOutValuePtr);
-        }
-
-        if (pendingMoveAtkValuesPtr != 0)
-        {
-            Marshal.FreeHGlobal(pendingMoveAtkValuesPtr);
-        }
-
-        pendingMoveOutValuePtr = 0;
-        pendingMoveAtkValuesPtr = 0;
-        pendingMoveCreatedAtMs = 0;
-        pendingMoveSawInputNumeric = false;
     }
 
     private void OnCommand(string command, string args) => OpenConfigUi();
@@ -334,26 +255,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         if (!Configuration.Enabled)
         {
             return;
-        }
-
-        // Remember the a4 argument and last menu-producing target per addon so middle-click can replay OpenForItemSlot.
-        try
-        {
-            observedContextA4[(addonId, (uint)inventoryType)] = a4;
-
-            if (agent != null && agent->ContextItemCount > 0)
-            {
-                lastGoodContextTargetByAddonId[addonId] = (inventoryType, slot, a4);
-            }
-
-            if (Configuration.DebugMode && Environment.TickCount64 - lastObservedA4LogMs >= 1000)
-            {
-                lastObservedA4LogMs = Environment.TickCount64;
-                Svc.Log.Information($"[QuickTransfer] Observed OpenForItemSlot: type={inventoryType} slot={slot} a4={a4} addonId={addonId} ctxCount={(agent != null ? agent->ContextItemCount : -1)}");
-            }
-        }
-        catch
-        {
         }
 
         // Middle-click sort replays OpenForItemSlot on a slot the user did not click; a held modifier must not act on it.
@@ -407,19 +308,18 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
             }
         }
 
-        if (ContextMenuHandler.TryAutoSelectFromAgent(agent, mode.Value, Configuration, out var chosenText, out var chosenIndex, ref pendingCloseContextMenuAtMs))
+        if (ContextMenuHandler.TryAutoSelectFromAgent(agent, mode.Value, Configuration, out var chosen, ref pendingCloseContextMenuAtMs))
         {
             lastActionTickMs = now;
             // Dalamud queues the deferred click from inside Original above; it must not act on this menu again.
             pendingDeferredMenuClick = null;
-            DebugLog($"({mode} + RClick) Selected context action '{chosenText}' (idx={chosenIndex}) via OpenForItemSlot.");
+            DebugLog($"({mode} + RClick) Selected {chosen} via OpenForItemSlot.");
 
-            ArmTradeOrSellConfirm(now, mode.Value, chosenText, requireTradeWindow: true);
+            ArmTradeOrSellConfirm(now, chosen);
         }
-        else if (Configuration.DebugMode && mode == ModifierMode.Ctrl)
+        else
         {
-            Svc.Log.Information("[QuickTransfer] (Ctrl + RClick) No matching armoury action found in context menu.");
-            ContextMenuHandler.DebugDumpContextMenu(agent, 24);
+            DebugLog($"({mode} + RClick) No matching action in the context menu: {ContextMenuHandler.DescribeMenu(agent)}");
         }
     }
 
@@ -504,15 +404,12 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
 
         var now = Environment.TickCount64;
 
-        PollMiddleClickButtons(now);
         TrackModifierKeys(now);
 
         if (ProcessPendingNumeric(now))
         {
             return;
         }
-
-        ReleasePendingMoveBuffersWhenDone(now);
 
         if (Configuration.EnableCompanyChest)
         {
@@ -524,65 +421,10 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
             ProcessCompanyChestOrganize(now);
         }
 
-        if (ProcessMiddleClickSortRequest(now))
-        {
-            return;
-        }
-
+        ProcessMiddleClick(now);
         ProcessPendingContextMenuClose(now);
         ProcessDeferredDefaultMenu(now);
         ProcessDeferredMenuClick(now);
-    }
-
-    private void PollMiddleClickButtons(long now)
-    {
-        var mDown = ModifierBindings.IsMouseButtonDown(ModifierBindings.VkMiddleButton);
-        var x1Down = ModifierBindings.IsMouseButtonDown(ModifierBindings.VkXButton1);
-        var x2Down = ModifierBindings.IsMouseButtonDown(ModifierBindings.VkXButton2);
-
-        var prevM = lastVkMButtonDown;
-        var prevX1 = lastVkX1ButtonDown;
-        var prevX2 = lastVkX2ButtonDown;
-
-        if (Configuration.DebugMode && (mDown != prevM || x1Down != prevX1 || x2Down != prevX2))
-        {
-            Svc.Log.Information($"[QuickTransfer] Win32 mouse state: M={(mDown ? 1 : 0)} X1={(x1Down ? 1 : 0)} X2={(x2Down ? 1 : 0)}");
-        }
-
-        if (mDown && !prevM)
-        {
-            lastMButtonPressMs = now;
-        }
-
-        if (x1Down && !prevX1)
-        {
-            lastX1ButtonPressMs = now;
-        }
-
-        if (x2Down && !prevX2)
-        {
-            lastX2ButtonPressMs = now;
-        }
-
-        lastVkMButtonDown = mDown;
-        lastVkX1ButtonDown = x1Down;
-        lastVkX2ButtonDown = x2Down;
-
-        // GetAsyncKeyState also sees clicks made in other programs.
-        if (!ModifierBindings.IsMiddleClickEdge(mDown, prevM, x1Down, prevX1, x2Down, prevX2, Configuration) ||
-            !WindowFunctions.ApplicationIsActivated())
-        {
-            return;
-        }
-
-        if (ModifierBindings.IsMiddleClickConfigured(Configuration))
-        {
-            TryQueueMiddleClickSortFromHover(now);
-        }
-        else if (Configuration.DebugMode)
-        {
-            Svc.Log.Information("[QuickTransfer] (MMB) Press detected, but middle-click sort is disabled or no mouse buttons are selected.");
-        }
     }
 
     private void TrackModifierKeys(long now)
@@ -606,7 +448,7 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
     // Returns true when the rest of this frame's processing should be skipped.
     private bool ProcessPendingNumeric(long now)
     {
-        var shouldAutoConfirm = pendingNumericKind is PendingNumericKind.Trade or PendingNumericKind.Split ||
+        var shouldAutoConfirm = pendingNumericKind == PendingNumericKind.Trade ||
                                 Configuration.AutoConfirmVendorSell && pendingNumericKind == PendingNumericKind.Sell ||
                                 Configuration.AutoConfirmCompanyChestQuantity && pendingNumericKind != PendingNumericKind.None;
 
@@ -653,187 +495,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         return false;
     }
 
-    // Writes the value on one frame and confirms it on a later one; the game ignores a same-frame confirm.
-    private bool ConfirmInputNumeric(long now, AtkUnitBase* inputNumeric)
-    {
-        ArmSuppressInputNumeric(now);
-        if (!pendingNumericValueSet)
-        {
-            if (TrySetInputNumericToMax(inputNumeric, pendingNumericKind))
-            {
-                pendingNumericValueSet = true;
-                pendingNumericValueSetAtMs = now;
-            }
-            else
-            {
-                LogInputNumericMismatch(inputNumeric, "skipped");
-                ClearPendingNumeric(restoreInputNumericAlpha: true);
-            }
-
-            return true;
-        }
-
-        if (now - pendingNumericValueSetAtMs < 50)
-        {
-            return true;
-        }
-
-        if (!TrySetInputNumericToMax(inputNumeric, pendingNumericKind))
-        {
-            LogInputNumericMismatch(inputNumeric, "aborted");
-            ClearPendingNumeric();
-            return true;
-        }
-
-        try
-        {
-            var toConfirm = pendingNumericDesired;
-            if (toConfirm == 0)
-            {
-                var maxVal = inputNumeric->AtkValues + 3;
-                toConfirm = maxVal->Type switch
-                {
-                    AtkValueType.UInt => maxVal->UInt,
-                    AtkValueType.Int => (uint)Math.Max(0, maxVal->Int),
-                    var _ => 0
-                };
-
-                if (toConfirm == 0)
-                {
-                    toConfirm = 1;
-                }
-            }
-
-            inputNumeric->FireCallbackInt((int)toConfirm);
-            DebugLog($"Auto-confirmed InputNumeric (kind={pendingNumericKind}, FireCallbackInt={toConfirm}).");
-
-            ClearPendingNumeric(restoreInputNumericAlpha: true);
-        }
-        catch (Exception ex)
-        {
-            ClearPendingNumeric(restoreInputNumericAlpha: true);
-            Svc.Log.Warning(ex, "[QuickTransfer] Failed to auto-confirm InputNumeric.");
-        }
-
-        return false;
-    }
-
-    private void LogInputNumericMismatch(AtkUnitBase* inputNumeric, string verb)
-    {
-        if (!Configuration.DebugMode)
-        {
-            return;
-        }
-
-        try
-        {
-            var prompt = AtkValueHelpers.ReadStringOrEmpty(inputNumeric->AtkValues + 6);
-            var minVal = inputNumeric->AtkValues + 2;
-            var maxVal = inputNumeric->AtkValues + 3;
-            var min = minVal->Type == AtkValueType.UInt ? minVal->UInt : 0U;
-            var max = maxVal->Type == AtkValueType.UInt ? maxVal->UInt : 0U;
-            Svc.Log.Information($"[QuickTransfer] Auto-confirm InputNumeric {verb} (kind={pendingNumericKind}, prompt='{prompt}', min={min}, max={max}, expectedSplitMax={pendingSplitExpectedMax}).");
-        }
-        catch
-        {
-            Svc.Log.Information($"[QuickTransfer] Auto-confirm InputNumeric {verb} (kind={pendingNumericKind}).");
-        }
-    }
-
-    private void ReleasePendingMoveBuffersWhenDone(long now)
-    {
-        if (pendingMoveOutValuePtr == 0 && pendingMoveAtkValuesPtr == 0)
-        {
-            return;
-        }
-
-        var inputVisible = InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var _);
-        pendingMoveSawInputNumeric |= inputVisible;
-        if (CompanyChestPlanner.ShouldReleaseMoveBuffers(inputVisible, pendingMoveSawInputNumeric, pendingMoveCreatedAtMs, now))
-        {
-            ReleasePendingMoveBuffers();
-        }
-    }
-
-    // Returns true when the rest of this frame's processing should be skipped.
-    private bool ProcessMiddleClickSortRequest(long now)
-    {
-        var request = pendingMiddleClickSortRequest;
-        if (!Configuration.EnableMiddleClickSort || request == null || now - request.Value.EnqueuedAtMs > DeferredRequestTimeoutMs)
-        {
-            return false;
-        }
-
-        var (type, slot, addonId, _) = request.Value;
-
-        if (InventoryHelpers.IsCompanyChestType(type) && Configuration is { EnableCompanyChest: true, EnableCompanyChestMiddleClickOrganize: true })
-        {
-            StartCompanyChestOrganize(now, type);
-            pendingMiddleClickSortRequest = null;
-            pendingMiddleClickSortUntilMs = 0;
-            return false;
-        }
-
-        // Calling OpenForItemSlot with an inventory type the agent does not expect can crash the client.
-        if (!InventoryHelpers.IsSortableContainerType(type))
-        {
-            DebugLog($"(MMB) Refusing to call OpenForItemSlot for unrecognized inventory type={type} slot={slot} addonId={addonId}.");
-
-            pendingMiddleClickSortRequest = null;
-            pendingMiddleClickSortUntilMs = 0;
-            return true;
-        }
-
-        var agentModule = AgentModule.Instance();
-        var invCtx = agentModule != null ? (AgentInventoryContext*)agentModule->GetAgentByInternalId(AgentId.InventoryContext) : null;
-        if (invCtx != null)
-        {
-            try
-            {
-                OpenSortContextMenu(now, invCtx, type, slot, addonId);
-            }
-            catch
-            {
-            }
-        }
-
-        pendingMiddleClickSortRequest = null;
-        return false;
-    }
-
-    private void OpenSortContextMenu(long now, AgentInventoryContext* invCtx, InventoryType type, int slot, uint addonId)
-    {
-        ArmSuppressContextMenu(now);
-        DebugLog($"(MMB) Calling OpenForItemSlot: type={type} slot={slot} addonId={addonId}");
-
-        // The meaning of a4 is unknown; try the value the game last used for this addon first, then common values.
-        int[] candidates = observedContextA4.TryGetValue((addonId, (uint)type), out var observedA4)
-            ? [observedA4, 0, 1, 2]
-            : InventoryHelpers.IsArmouryType(type) ? [1, 0, 2] : [0, 1, 2];
-
-        var opened = false;
-        var usedA4 = 0;
-        foreach (var a4 in candidates.Distinct())
-        {
-            invCtx->OpenForItemSlot(type, slot, a4, addonId);
-            usedA4 = a4;
-            if (invCtx->ContextItemCount > 0)
-            {
-                opened = true;
-                observedContextA4[(addonId, (uint)type)] = a4;
-                break;
-            }
-        }
-
-        var cm = InventoryHelpers.GetAddonByName(QuickTransferConstants.ContextMenuAddonName);
-        pendingDeferredSortMenuClick = ((nint)invCtx, (nint)cm, now);
-
-        DebugLog(
-            $"(MMB) Post OpenForItemSlot: opened={(opened ? 1 : 0)} usedA4={usedA4} ContextItemCount={invCtx->ContextItemCount}, " +
-            $"OwnerAddonId={invCtx->OwnerAddonId}, BlockingAddonId={invCtx->BlockingAddonId}, " +
-            $"TargetInv={invCtx->TargetInventoryId}, TargetSlot={invCtx->TargetInventorySlotId}");
-    }
-
     private void ProcessPendingContextMenuClose(long now)
     {
         if (pendingCloseContextMenuAtMs <= 0 || now < pendingCloseContextMenuAtMs)
@@ -875,9 +536,10 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         }
 
         ArmSuppressContextMenu(now, 1500);
-        if (TrySelectRemoveFromCompanyChestContextMenu())
+        if (TryRemoveFromCompanyChest())
         {
             lastActionTickMs = now;
+            pendingCloseContextMenuAtMs = now + 50;
             ArmPendingNumeric(
                 now,
                 PendingNumericKind.Remove,
@@ -937,18 +599,17 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
                 addon,
                 mode,
                 Configuration,
-                out var chosenText,
-                out var chosenIndex,
+                out var chosen,
                 ref pendingCloseContextMenuAtMs))
             {
                 lastActionTickMs = now;
-                ArmPendingNumericForDeferredSelection(now, agent, mode, chosenText);
-                DebugLog($"({mode} + RClick) Selected context action '{chosenText}' (idx={chosenIndex}) via deferred OnMenuOpened.");
+                ArmSuppressContextMenu(now, chosen == AutoContextAction.Split ? 3000 : 1500);
+                ArmTradeOrSellConfirm(now, chosen);
+                DebugLog($"({mode} + RClick) Selected {chosen} via deferred OnMenuOpened.");
             }
-            else if (Configuration.DebugMode && mode == ModifierMode.Ctrl)
+            else
             {
-                Svc.Log.Information("[QuickTransfer] (Ctrl + RClick) Deferred menu opened but no matching 'Place in Armoury Chest' action was found.");
-                ContextMenuHandler.DebugDumpContextMenu(agent, 24);
+                DebugLog($"({mode} + RClick) No matching action in the deferred context menu: {ContextMenuHandler.DescribeMenu(agent)}");
             }
         }
         catch (Exception ex)
@@ -959,69 +620,15 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         ProcessDeferredSortMenuClick(now);
     }
 
-    private void ArmTradeOrSellConfirm(long now, ModifierMode mode, string chosenText, bool requireTradeWindow)
+    private void ArmTradeOrSellConfirm(long now, AutoContextAction chosen)
     {
-        if (mode != ModifierMode.Shift)
-        {
-            return;
-        }
-
-        if (ContextMenuHandler.ContextLabelMatches(AutoContextAction.Trade, chosenText) &&
-            (!requireTradeWindow || InventoryHelpers.IsTradeOpen()))
+        if (chosen == AutoContextAction.Trade)
         {
             ArmPendingNumeric(now, PendingNumericKind.Trade, 1500, suppressMs: 1500);
         }
-
-        if (Configuration.AutoConfirmVendorSell &&
-            ContextMenuHandler.ContextLabelMatches(AutoContextAction.Sell, chosenText) &&
-            InventoryHelpers.IsVendorOpen())
+        else if (chosen == AutoContextAction.Sell && Configuration.AutoConfirmVendorSell)
         {
             ArmPendingNumeric(now, PendingNumericKind.Sell, 1500, suppressMs: 1500);
-        }
-    }
-
-    private void ArmPendingNumericForDeferredSelection(long now, AgentInventoryContext* agent, ModifierMode mode, string chosenText)
-    {
-        var isSplit = mode == ModifierMode.Alt && ContextMenuHandler.ContextLabelMatches(AutoContextAction.Split, chosenText);
-        ArmSuppressContextMenu(now, isSplit ? 3000 : 1500);
-        ArmTradeOrSellConfirm(now, mode, chosenText, requireTradeWindow: false);
-
-        if (Configuration.EnableCompanyChest &&
-            mode == ModifierMode.Shift &&
-            ContextMenuHandler.ContextLabelMatches(AutoContextAction.RemoveFromCompanyChest, chosenText))
-        {
-            ArmPendingNumeric(
-                now,
-                PendingNumericKind.Remove,
-                Configuration.AutoConfirmCompanyChestQuantity ? 1500 : 0,
-                suppressMs: 1500);
-        }
-
-        if (!isSplit)
-        {
-            return;
-        }
-
-        ArmPendingNumeric(
-            now,
-            PendingNumericKind.Split,
-            Configuration.AutoConfirmCompanyChestQuantity ? 5000 : 0,
-            half: true,
-            suppressMs: 5000);
-
-        // The split prompt has no reliable label, so remember the expected max (stack - 1) to recognize it.
-        pendingSplitExpectedMax = 0;
-        pendingSplitExpectedUntilMs = 0;
-        try
-        {
-            if (InventoryHelpers.TryGetItemInfo(agent->TargetInventoryId, agent->TargetInventorySlotId, out var _, out var _, out var qty) && qty > 1)
-            {
-                pendingSplitExpectedMax = qty - 1;
-                pendingSplitExpectedUntilMs = now + 5000;
-            }
-        }
-        catch
-        {
         }
     }
 
@@ -1048,144 +655,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         }
         catch
         {
-        }
-    }
-
-    private void OnAddonReceiveEvent(AddonEvent type, AddonArgs args)
-    {
-        try
-        {
-            if (!Configuration.Enabled || !ModifierBindings.IsMiddleClickConfigured(Configuration))
-            {
-                return;
-            }
-
-            if (args is not AddonReceiveEventArgs recv)
-            {
-                return;
-            }
-
-            var now = Environment.TickCount64;
-            if (Configuration.DebugMode && !debugPrintedReceiveEventHook)
-            {
-                debugPrintedReceiveEventHook = true;
-                try { Svc.Chat.Print("[QuickTransfer] ReceiveEvent hook active (MMB debug)."); }
-                catch { }
-
-                Svc.Log.Information("[QuickTransfer] ReceiveEvent hook active (MMB debug).");
-            }
-
-            var eventType = (AtkEventType)recv.AtkEventType;
-            var eventData = (AtkEventData*)recv.AtkEventData;
-            var mouseButtonId = eventData != null ? eventData->MouseData.ButtonId : (byte)255;
-            var dragDropMouseButtonId = eventData != null ? eventData->DragDropData.MouseButtonId : (byte)255;
-
-            var addonName = args.AddonName;
-            var allowMouseOverCapture = QuickTransferConstants.ContainerAddonNames.Contains(addonName, StringComparer.OrdinalIgnoreCase);
-            var isCompanyChest = addonName.Equals(QuickTransferConstants.FreeCompanyChestAddonName, StringComparison.OrdinalIgnoreCase);
-
-            if (eventType is AtkEventType.MouseOver or AtkEventType.MouseOut or AtkEventType.DragDropRollOver or AtkEventType.DragDropRollOut or
-                AtkEventType.ListItemRollOver or AtkEventType.ListItemRollOut)
-            {
-                var ab = (AtkUnitBase*)args.Addon.Address;
-                var id = ab != null ? ab->Id : 0u;
-                if (eventType is AtkEventType.MouseOut or AtkEventType.DragDropRollOut or AtkEventType.ListItemRollOut)
-                {
-                    lastHoverAddon = null;
-                }
-                else if (id != 0)
-                {
-                    lastHoverAddon = (addonName, id, now);
-                }
-            }
-
-            if (isCompanyChest && eventType == AtkEventType.ButtonClick)
-            {
-                OnCompanyChestButtonClick((AtkUnitBase*)args.Addon.Address, recv.EventParam, now);
-            }
-
-            if (eventType is AtkEventType.DragDropRollOut || allowMouseOverCapture && eventType is AtkEventType.MouseOut)
-            {
-                lastHoverDdi = null;
-                lastHoverAddonName = string.Empty;
-            }
-            else if (eventType is AtkEventType.DragDropRollOver or AtkEventType.DragDropClick ||
-                     allowMouseOverCapture && eventType is AtkEventType.MouseOver)
-            {
-                CaptureHoveredDragDrop(args, recv, eventType, eventData, isCompanyChest, now);
-            }
-
-            var mFresh = ModifierBindings.IsFreshPress(ModifierBindings.IsMouseButtonDown(ModifierBindings.VkMiddleButton), lastVkMButtonDown, lastMButtonPressMs, now);
-            var x1Fresh = ModifierBindings.IsFreshPress(ModifierBindings.IsMouseButtonDown(ModifierBindings.VkXButton1), lastVkX1ButtonDown, lastX1ButtonPressMs, now);
-            var x2Fresh = ModifierBindings.IsFreshPress(ModifierBindings.IsMouseButtonDown(ModifierBindings.VkXButton2), lastVkX2ButtonDown, lastX2ButtonPressMs, now);
-            var isMiddle = ModifierBindings.IsMiddleClickPressed(Configuration, mouseButtonId, dragDropMouseButtonId, mFresh, x1Fresh, x2Fresh);
-
-            if (Configuration.DebugMode && now - lastReceiveEventDebugLogMs >= 250)
-            {
-                lastReceiveEventDebugLogMs = now;
-                var isMiddleByMask = ModifierBindings.IsMiddleClickEventMask(mouseButtonId, dragDropMouseButtonId, Configuration);
-                Svc.Log.Information(
-                    $"[QuickTransfer] PreReceiveEvent: Addon='{addonName}', Type={eventType}, Param={recv.EventParam}, " +
-                    $"MouseBtn={mouseButtonId} (0x{mouseButtonId:X2}), DragBtn={dragDropMouseButtonId} (0x{dragDropMouseButtonId:X2}), " +
-                    $"MaskMiddle={(isMiddleByMask ? "1" : "0")}, FreshM/X1/X2={(mFresh ? 1 : 0)}/{(x1Fresh ? 1 : 0)}/{(x2Fresh ? 1 : 0)}");
-            }
-
-            if (now - lastMiddleClickSortMs < 250 ||
-                eventType is not (AtkEventType.DragDropClick or AtkEventType.MouseClick or AtkEventType.MouseDown) ||
-                !isMiddle)
-            {
-                return;
-            }
-
-            if (!DragDropHelpers.TryGetDragDropInterfaceFromReceiveEvent(args, recv, eventType, eventData, out var addonId, out var ddi) ||
-                !DragDropHelpers.TryGetSlotFromDragDropInterface(ddi, out var invType, out var slot))
-            {
-                return;
-            }
-
-            QueueMiddleClickSort(invType, slot, addonId, now);
-
-            var atkEvent = (AtkEvent*)recv.AtkEvent;
-            if (atkEvent != null)
-            {
-                atkEvent->SetEventIsHandled();
-            }
-        }
-        catch
-        {
-        }
-    }
-
-    private void CaptureHoveredDragDrop(
-        AddonArgs args,
-        AddonReceiveEventArgs recv,
-        AtkEventType eventType,
-        AtkEventData* eventData,
-        bool isCompanyChest,
-        long now)
-    {
-        if (!DragDropHelpers.TryGetDragDropInterfaceFromReceiveEvent(args, recv, eventType, eventData, out var hAddonId, out var hDdi) || hDdi == null)
-        {
-            return;
-        }
-
-        var ptr = (nint)hDdi;
-        if (ptr >= QuickTransferConstants.MinLikelyPointer)
-        {
-            lastHoverDdi = (ptr, hAddonId, now);
-            lastHoverAddonName = args.AddonName;
-        }
-
-        if (isCompanyChest &&
-            DragDropHelpers.TryGetSlotFromDragDropInterface(hDdi, out var hoverInvType, out var _) &&
-            InventoryHelpers.IsCompanyChestDestinationType(hoverInvType))
-        {
-            lastHoverCompanyChestPage = (hoverInvType, hAddonId, now);
-        }
-
-        if (Configuration.DebugMode && now - lastReceiveEventDebugLogMs >= 250)
-        {
-            Svc.Log.Information($"[QuickTransfer] HoverCapture: Addon='{args.AddonName}', EventType={eventType}, Param={recv.EventParam}, DDI=0x{ptr:X}");
         }
     }
 

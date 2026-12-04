@@ -1,3 +1,4 @@
+using FFXIVClientStructs.FFXIV.Client.Game;
 namespace QuickTransfer.Framework;
 
 internal readonly record struct ChestSlot(uint ItemId, int Quantity, bool IsHq)
@@ -10,18 +11,16 @@ internal readonly record struct ChestMove(int SrcPage, int SrcSlot, int DstPage,
 
 internal static class CompanyChestPlanner
 {
-    private static readonly string[] BusyPhrases =
-    [
-        "Another player is using the chest",
-        "Unable to store item",
-        "Unable to complete company chest action"
-    ];
+    // Action failed, or another player is using the chest.
+    public static bool IsBusyLogMessage(uint logMessageId) => logMessageId is 1861 or 1873 or 1874;
 
-    public static bool IsBusyText(string text) => BusyPhrases.Any(p => text.Contains(p, StringComparison.OrdinalIgnoreCase));
-
-    // The open quantity prompt still reads the HandleItemMove buffers, so they are never freed while it is visible.
-    public static bool ShouldReleaseMoveBuffers(bool inputVisible, bool sawInput, long createdAtMs, long nowMs)
-        => !inputVisible && (sawInput || createdAtMs > 0 && nowMs - createdAtMs >= 1500);
+    // Section 0 = items, 1 = crystals, 2 = gil.
+    public static InventoryType? GetOpenPage(byte section, byte tab) => (section, tab) switch
+    {
+        (0, < 5) => InventoryType.FreeCompanyPage1 + tab,
+        (1, _) => InventoryType.FreeCompanyCrystals,
+        _ => null
+    };
 
     // A non-full stack and a later stack of the same item and HQ flag to merge into it.
     public static ChestMove? FindMergeMove(IReadOnlyList<ChestSlot[]> pages, Func<uint, uint> stackSize)
