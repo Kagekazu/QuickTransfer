@@ -1,3 +1,4 @@
+using Dalamud.Game.Config;
 using ECommons;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
@@ -48,11 +49,6 @@ internal static unsafe class InventoryHelpers
         .. Enum.GetValues<InventoryType>()
             .Where(t => Enum.GetName(t)?.StartsWith("FreeCompanyPage", StringComparison.OrdinalIgnoreCase) == true)
     ];
-
-    private static readonly Dictionary<uint, ChestSortParts> ItemSortPartsCache = [];
-    private static readonly Lazy<Dictionary<uint, (uint BaseParam, byte Grade)>> MateriaSortLookup = new(BuildMateriaSortLookup);
-
-    private readonly record struct ChestSortParts(ushort Major, ushort Minor, uint MateriaBaseParam, byte MateriaGrade);
 
     public static bool IsPlayerInventoryType(InventoryType inventoryType)
         => inventoryType is
@@ -336,92 +332,32 @@ internal static unsafe class InventoryHelpers
     public static uint GetItemStackSize(uint itemId)
         => GenericHelpers.TryGetRow(itemId, out Item row) ? Math.Max(1, row.StackSize) : 999;
 
-    // Approximates the in-game ordering: UI category order, then materia stat and grade, then item id and HQ.
+    // Same order as the game's own inventory sort, including the player's item sort settings.
     public static ChestSortKey GetChestSortKey(uint itemId, bool isHq)
     {
-        var parts = GetItemSortParts(itemId);
-        return new(parts.Major, parts.Minor, parts.MateriaBaseParam, parts.MateriaGrade, itemId, isHq);
+        if (!GenericHelpers.TryGetRow(itemId, out Item row))
+        {
+            return new(0, 0, 0, 0, 0, itemId, isHq);
+        }
+
+        var isGear = row.EquipSlotCategory.RowId != 0;
+        var hasEquipLevel = isGear || row.FilterGroup == 17;
+        var hasItemLevel = hasEquipLevel || row is { FilterGroup: 5, ItemUICategory.RowId: 46 };
+        var category = row.ItemUICategory.ValueNullable;
+        var group = row.ItemAction.RowId != 0 ? 1 : isGear ? 0 : 2;
+
+        return new(
+            GetSortSetting(UiConfigOption.ItemSortTidyingType) != 0 ? group : 0,
+            CompanyChestPlanner.ApplySortSetting(
+                GetSortSetting(UiConfigOption.ItemSortItemCategory),
+                (row.ItemSortCategory.ValueNullable?.Param ?? 0) << 16 | (category?.OrderMajor ?? 0) << 8 | (category?.OrderMinor ?? 0)),
+            CompanyChestPlanner.ApplySortSetting(GetSortSetting(UiConfigOption.ItemSortEquipLevel), hasEquipLevel ? row.LevelEquip : 0),
+            CompanyChestPlanner.ApplySortSetting(GetSortSetting(UiConfigOption.ItemSortItemLevel), hasItemLevel ? (int)row.LevelItem.RowId : 0),
+            row.Unknown4,
+            itemId,
+            isHq);
     }
 
-    private static ChestSortParts GetItemSortParts(uint itemId)
-    {
-        if (itemId == 0)
-        {
-            return default;
-        }
-
-        try
-        {
-            lock (ItemSortPartsCache)
-            {
-                if (ItemSortPartsCache.TryGetValue(itemId, out var cached))
-                {
-                    return cached;
-                }
-            }
-
-            ushort major = 0;
-            ushort minor = 0;
-            (uint BaseParam, byte Grade) materia = default;
-
-            if (GenericHelpers.TryGetRow(itemId, out Item row) && row.RowId != 0)
-            {
-                var catId = row.ItemUICategory.RowId;
-                if (catId != 0 && GenericHelpers.TryGetRow(catId, out ItemUICategory uiCat) && uiCat.RowId != 0)
-                {
-                    major = uiCat.OrderMajor;
-                    minor = uiCat.OrderMinor;
-                }
-
-                // FilterGroup 13 is materia.
-                if (row.FilterGroup == 13)
-                {
-                    MateriaSortLookup.Value.TryGetValue(itemId, out materia);
-                }
-            }
-
-            var result = new ChestSortParts(major, minor, materia.BaseParam, materia.Grade);
-            lock (ItemSortPartsCache)
-            {
-                ItemSortPartsCache[itemId] = result;
-            }
-
-            return result;
-        }
-        catch
-        {
-            return default;
-        }
-    }
-
-    private static Dictionary<uint, (uint BaseParam, byte Grade)> BuildMateriaSortLookup()
-    {
-        Dictionary<uint, (uint BaseParam, byte Grade)> map = [];
-        try
-        {
-            foreach (var row in Svc.Data.GetExcelSheet<Materia>())
-            {
-                var baseParam = row.BaseParam.RowId;
-                if (baseParam == 0)
-                {
-                    continue;
-                }
-
-                for (var g = 0; g < row.Item.Count; g++)
-                {
-                    var id = row.Item[g].RowId;
-                    if (id != 0)
-                    {
-                        map.TryAdd(id, (baseParam, (byte)g));
-                    }
-                }
-            }
-        }
-        catch
-        {
-            // Leave empty; callers fall back to ItemId-only ordering.
-        }
-
-        return map;
-    }
+    private static uint GetSortSetting(UiConfigOption option)
+        => Svc.GameConfig.TryGet(option, out uint value) ? value : 0;
 }

@@ -74,6 +74,13 @@ public sealed unsafe partial class QuickTransferPlugin
         return true;
     }
 
+    // The game refuses a chest move while the previous one waits for the server.
+    private static bool IsCompanyChestReady()
+    {
+        var inventory = (byte*)InventoryManager.Instance();
+        return inventory != null && inventory[0x36B8] == 0;
+    }
+
     private void OnLogMessage(ILogMessage message)
     {
         if (Configuration.EnableCompanyChest &&
@@ -107,6 +114,7 @@ public sealed unsafe partial class QuickTransferPlugin
 
             // Deposits are user-initiated; stop outright rather than retrying later.
             companyChestDeposit.Active = false;
+            companyChestDeposits.Clear();
             ClearPendingNumeric();
 
             DebugLog($"(MMB) FC Chest busy detected from chat; backoff={backoffMs}ms (hit {companyChestBusyHits}). msg='{text}'");
@@ -133,7 +141,7 @@ public sealed unsafe partial class QuickTransferPlugin
         }
 
         var now = Environment.TickCount64;
-        companyChestDeposit = new()
+        companyChestDeposits.Enqueue(new()
         {
             Active = true,
             SourceType = sourceType,
@@ -142,15 +150,15 @@ public sealed unsafe partial class QuickTransferPlugin
             IsHq = isHq,
             DestPage = destPage,
             NextAttemptAtMs = now,
-            ExpiresAtMs = now + 12000,
+            ExpiresAtMs = now + 30000,
             LastQty = qty
-        };
+        });
         return true;
     }
 
     private void ProcessCompanyChestDeposit(long now)
     {
-        if (!companyChestDeposit.Active)
+        if (!companyChestDeposit.Active && !companyChestDeposits.TryDequeue(out companyChestDeposit))
         {
             return;
         }
@@ -165,9 +173,10 @@ public sealed unsafe partial class QuickTransferPlugin
             return;
         }
 
-        if (InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var _))
+        if (!IsCompanyChestReady() ||
+            page != InventoryType.FreeCompanyCrystals && InventoryHelpers.GetLoadedContainer(page) == null ||
+            InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var _))
         {
-            // The move only starts once the prompt is answered.
             if (companyChestDeposit.WaitForQtyChangeUntilMs > 0)
             {
                 companyChestDeposit.WaitForQtyChangeUntilMs = Math.Max(companyChestDeposit.WaitForQtyChangeUntilMs, now + 1200);
@@ -178,8 +187,13 @@ public sealed unsafe partial class QuickTransferPlugin
 
         if (companyChestDeposit.WaitForQtyChangeUntilMs > 0)
         {
-            if (!InventoryHelpers.TryGetItemInfo(companyChestDeposit.SourceType, (int)companyChestDeposit.SourceSlot, out var _, out var _, out var qNow) ||
-                qNow == companyChestDeposit.LastQty)
+            if (!InventoryHelpers.TryGetItemInfo(companyChestDeposit.SourceType, (int)companyChestDeposit.SourceSlot, out var _, out var _, out var qNow))
+            {
+                companyChestDeposit.Active = false;
+                return;
+            }
+
+            if (qNow == companyChestDeposit.LastQty)
             {
                 // No change means the game refused the move; asking again would only repeat its error.
                 companyChestDeposit.Active = now <= companyChestDeposit.WaitForQtyChangeUntilMs;
@@ -337,6 +351,12 @@ public sealed unsafe partial class QuickTransferPlugin
         if (InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var _))
         {
             LogSkip("InputNumeric visible");
+            return;
+        }
+
+        if (!IsCompanyChestReady())
+        {
+            LogSkip("waiting for the server");
             return;
         }
 

@@ -1,5 +1,5 @@
-using Dalamud.Game;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AtkValueType = FFXIVClientStructs.FFXIV.Component.GUI.AtkValueType;
 
@@ -7,21 +7,13 @@ namespace QuickTransfer;
 
 public sealed unsafe partial class QuickTransferPlugin
 {
-    private static bool PromptMatchesKind(PendingNumericKind kind, string prompt)
+    private static bool PromptMatchesKind(PendingNumericKind kind, string prompt) => kind switch
     {
-        // The chest prompt keywords are English; other clients only check that the chest is open.
-        bool ChestPrompt(string keyword) => InventoryHelpers.IsCompanyChestOpen() &&
-                                            (Svc.Data.Language != ClientLanguage.English || prompt.Contains(keyword, StringComparison.OrdinalIgnoreCase));
-
-        return kind switch
-        {
-            PendingNumericKind.Store => ChestPrompt("store"),
-            PendingNumericKind.Remove => ChestPrompt("remove"),
-            PendingNumericKind.Trade => InventoryHelpers.IsTradeOpen(),
-            PendingNumericKind.Sell => InventoryHelpers.IsVendorOpen(),
-            _ => false
-        };
-    }
+        PendingNumericKind.Store => prompt == RaptureTextModule.Instance()->GetAddonText(2897).ToString(), // Select quantity to store.
+        PendingNumericKind.Remove => prompt == RaptureTextModule.Instance()->GetAddonText(2898).ToString(), // Select quantity to remove.
+        PendingNumericKind.Trade => prompt == RaptureTextModule.Instance()->GetAddonText(206).ToString(), // Specify quantity.
+        _ => false
+    };
 
     private bool TryGetPromptQuantity(AtkUnitBase* inputNumeric, out int quantity)
     {

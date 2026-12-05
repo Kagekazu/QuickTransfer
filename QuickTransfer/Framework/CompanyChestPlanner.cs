@@ -22,6 +22,14 @@ internal static class CompanyChestPlanner
         _ => null
     };
 
+    // 0 = ascending, 1 = descending, 2 = not used.
+    public static int ApplySortSetting(uint setting, int value) => setting switch
+    {
+        1 => -value,
+        2 => 0,
+        _ => value
+    };
+
     // A non-full stack and a later stack of the same item and HQ flag to merge into it.
     public static ChestMove? FindMergeMove(IReadOnlyList<ChestSlot[]> pages, Func<uint, uint> stackSize)
     {

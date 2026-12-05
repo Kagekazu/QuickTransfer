@@ -94,12 +94,6 @@ public class PluginUI : Window
             LiveLine(ContextMenuHandler.DescribeQuickTransfer(config, open));
 
             Toggle("Sell to vendors", config.EnableVendorQuickSell, v => config.EnableVendorQuickSell = v);
-            ImGui.SameLine(ControlColumn);
-            using (ImRaii.Disabled(!config.EnableVendorQuickSell))
-            {
-                Toggle("Confirm sell prompts", config.AutoConfirmVendorSell, v => config.AutoConfirmVendorSell = v);
-            }
-
             Toggle("Leave the retainer market list alone", config.YieldQuickTransferOnRetainerSellList, v => config.YieldQuickTransferOnRetainerSellList = v);
             ImGuiComponents.HelpMarker("While you are listing items on the market board, right-clicks are for listing, so Quick transfer stays out of the way.");
         });

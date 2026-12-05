@@ -101,18 +101,27 @@ public class CompanyChestPlannerTests
         => Assert.Equal((2, 1), CompanyChestPlanner.FindSortMove([Key(2), default, Key(1)], [false, true, false]));
 
     [Fact]
-    public void SortKey_OrdersByCategoryThenMateriaThenIdThenHq()
+    public void SortKey_FollowsTheGamesPriority()
     {
-        var nq = new ChestSortKey(1, 0, 0, 0, 100, false);
-        var hq = new ChestSortKey(1, 0, 0, 0, 100, true);
-        var laterCategory = new ChestSortKey(2, 0, 0, 0, 1, false);
-        var lowerGrade = new ChestSortKey(1, 0, 7, 1, 999, false);
-        var higherGrade = new ChestSortKey(1, 0, 7, 2, 1, false);
+        ChestSortKey[] expected =
+        [
+            new(0, 1, 50, 60, 9, 900, true),
+            new(0, 1, 50, 60, 9, 900, false),
+            new(0, 1, 50, 70, 1, 100, false),
+            new(0, 1, 60, 10, 1, 100, false),
+            new(0, 2, 1, 1, 1, 1, false),
+            new(1, 0, 0, 0, 0, 1, false)
+        ];
 
-        Assert.True(nq.CompareTo(hq) < 0);
-        Assert.True(hq.CompareTo(laterCategory) < 0);
-        Assert.True(lowerGrade.CompareTo(higherGrade) < 0);
+        Assert.Equal(expected, expected.Reverse().Order());
     }
+
+    [Theory]
+    [InlineData(0, 5)]
+    [InlineData(1, -5)]
+    [InlineData(2, 0)]
+    public void SortSetting_CanReverseOrTurnOffAStep(uint setting, int expected)
+        => Assert.Equal(expected, CompanyChestPlanner.ApplySortSetting(setting, 5));
 
     [Fact]
     public void FirstEmptySlot_LooksAcrossPagesInOrder()
@@ -150,5 +159,5 @@ public class CompanyChestPlannerTests
     public void OpenPage_FollowsTheSectionAndTab(byte section, byte tab, InventoryType? expected)
         => Assert.Equal(expected, CompanyChestPlanner.GetOpenPage(section, tab));
 
-    private static ChestSortKey Key(uint id) => new(0, 0, 0, 0, id, false);
+    private static ChestSortKey Key(uint id) => new(0, 0, 0, 0, 0, id, false);
 }

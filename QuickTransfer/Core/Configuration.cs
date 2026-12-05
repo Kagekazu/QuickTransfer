@@ -24,7 +24,6 @@ public sealed class Configuration : IPluginConfiguration
     public bool CompanyChestDepositEmptySlotsFirst { get; set; } = true;
 
     public bool EnableVendorQuickSell { get; set; } = true;
-    public bool AutoConfirmVendorSell { get; set; } = true;
 
     public bool EnableShiftQuickTransfer { get; set; } = true;
     public bool EnableCtrlArmoury { get; set; } = true;

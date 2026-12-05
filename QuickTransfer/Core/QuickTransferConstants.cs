@@ -12,7 +12,6 @@ internal static class QuickTransferConstants
     public const string FreeCompanyChestAddonName = "FreeCompanyChest";
     public const string InputNumericAddonName = "InputNumeric";
     public const string ContextMenuAddonName = "ContextMenu";
-    public const string SelectYesnoAddonName = "SelectYesno";
     public const string AetherBagsRetainerAddonName = "AetherBags_Retainer";
     public const string AetherBagsSaddleBagAddonName = "AetherBags_SaddleBag";
 }

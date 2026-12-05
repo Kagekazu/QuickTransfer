@@ -6,8 +6,7 @@ internal enum PendingNumericKind
     None,
     Store,
     Remove,
-    Trade,
-    Sell
+    Trade
 }
 
 internal struct CompanyChestDepositState
@@ -55,48 +54,16 @@ internal enum CompanyChestOrganizePhase
     Sort
 }
 
-internal readonly struct ChestSortKey(
-    ushort orderMajor,
-    ushort orderMinor,
-    uint materiaBaseParam,
-    byte materiaGrade,
-    uint itemId,
-    bool isHq) : IComparable<ChestSortKey>
+internal readonly record struct ChestSortKey(
+    int Group,
+    int Category,
+    int EquipLevel,
+    int ItemLevel,
+    int SortOrder,
+    uint ItemId,
+    bool IsHq) : IComparable<ChestSortKey>
 {
-    private readonly ushort orderMajor = orderMajor;
-    private readonly ushort orderMinor = orderMinor;
-    private readonly uint materiaBaseParam = materiaBaseParam;
-    private readonly byte materiaGrade = materiaGrade;
-    private readonly uint itemId = itemId;
-    private readonly byte hq = (byte)(isHq ? 1 : 0);
-
     public int CompareTo(ChestSortKey other)
-    {
-        var c = orderMajor.CompareTo(other.orderMajor);
-        if (c != 0)
-        {
-            return c;
-        }
-
-        c = orderMinor.CompareTo(other.orderMinor);
-        if (c != 0)
-        {
-            return c;
-        }
-
-        c = materiaBaseParam.CompareTo(other.materiaBaseParam);
-        if (c != 0)
-        {
-            return c;
-        }
-
-        c = materiaGrade.CompareTo(other.materiaGrade);
-        if (c != 0)
-        {
-            return c;
-        }
-
-        c = itemId.CompareTo(other.itemId);
-        return c != 0 ? c : hq.CompareTo(other.hq);
-    }
+        => (Group, Category, EquipLevel, ItemLevel, SortOrder, ItemId, !IsHq)
+            .CompareTo((other.Group, other.Category, other.EquipLevel, other.ItemLevel, other.SortOrder, other.ItemId, !other.IsHq));
 }

@@ -7,7 +7,6 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using ECommons;
 using ECommons.EzHookManager;
-using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
@@ -26,6 +25,7 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
     private PluginUI pluginUi = null!;
     private bool ecommonsInitialized;
 
+    private readonly Queue<CompanyChestDepositState> companyChestDeposits = [];
     private CompanyChestDepositState companyChestDeposit;
     private CompanyChestOrganizeState companyChestOrganize;
     private int companyChestBusyHits;
@@ -294,11 +294,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
 
         if (mode == ModifierMode.Shift && companyChestOpen && Configuration.EnableCompanyChest)
         {
-            if (InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var _))
-            {
-                return;
-            }
-
             if (InventoryHelpers.IsCompanyChestDepositSourceType(inventoryType) && StartCompanyChestDeposit(inventoryType, (uint)slot))
             {
                 lastActionTickMs = now;
@@ -315,7 +310,7 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
             pendingDeferredMenuClick = null;
             DebugLog($"({mode} + RClick) Selected {chosen} via OpenForItemSlot.");
 
-            ArmTradeOrSellConfirm(now, chosen);
+            ArmTradeConfirm(now, chosen);
         }
         else
         {
@@ -449,7 +444,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
     private bool ProcessPendingNumeric(long now)
     {
         var shouldAutoConfirm = pendingNumericKind == PendingNumericKind.Trade ||
-                                Configuration.AutoConfirmVendorSell && pendingNumericKind == PendingNumericKind.Sell ||
                                 Configuration.AutoConfirmCompanyChestQuantity && pendingNumericKind != PendingNumericKind.None;
 
         var armed = pendingNumericKind != PendingNumericKind.None &&
@@ -469,27 +463,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         if (InventoryHelpers.TryGetVisibleAddon(QuickTransferConstants.InputNumericAddonName, out var inputNumeric))
         {
             return ConfirmInputNumeric(now, inputNumeric);
-        }
-
-        if (Configuration.AutoConfirmVendorSell &&
-            pendingNumericKind == PendingNumericKind.Sell &&
-            InventoryHelpers.IsVendorOpen() &&
-            GenericHelpers.TryGetAddonMaster(QuickTransferConstants.SelectYesnoAddonName, out AddonMaster.SelectYesno selectYesno))
-        {
-            try
-            {
-                selectYesno.Yes();
-                DebugLog("Auto-confirmed vendor sell Yes/No dialog (SelectYesno).");
-            }
-            catch (Exception ex)
-            {
-                if (Configuration.DebugMode)
-                {
-                    Svc.Log.Warning(ex, "[QuickTransfer] Failed to auto-confirm SelectYesno.");
-                }
-            }
-
-            ClearPendingNumeric();
         }
 
         return false;
@@ -604,7 +577,7 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
             {
                 lastActionTickMs = now;
                 ArmSuppressContextMenu(now, chosen == AutoContextAction.Split ? 3000 : 1500);
-                ArmTradeOrSellConfirm(now, chosen);
+                ArmTradeConfirm(now, chosen);
                 DebugLog($"({mode} + RClick) Selected {chosen} via deferred OnMenuOpened.");
             }
             else
@@ -620,15 +593,11 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         ProcessDeferredSortMenuClick(now);
     }
 
-    private void ArmTradeOrSellConfirm(long now, AutoContextAction chosen)
+    private void ArmTradeConfirm(long now, AutoContextAction chosen)
     {
         if (chosen == AutoContextAction.Trade)
         {
             ArmPendingNumeric(now, PendingNumericKind.Trade, 1500, suppressMs: 1500);
-        }
-        else if (chosen == AutoContextAction.Sell && Configuration.AutoConfirmVendorSell)
-        {
-            ArmPendingNumeric(now, PendingNumericKind.Sell, 1500, suppressMs: 1500);
         }
     }
 
