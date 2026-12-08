@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Advanced" xml:space="preserve">
+    <value>進階</value>
+  </data>
+  <data name="ArmouryActions" xml:space="preserve">
+    <value>兵裝庫操作</value>
+  </data>
+  <data name="ArmouryHelp" xml:space="preserve">
+    <value>開啟陸行鳥鞍囊、僱員或公會儲物櫃時，在背包與兵裝庫之間移動裝備。若沒有開啟其他視窗，快速轉移本來就會執行此操作。</value>
+  </data>
+  <data name="ArmouryInOut" xml:space="preserve">
+    <value>兵裝庫存入／取出</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="CommandHelp" xml:space="preserve">
+    <value>開啟 QuickTransfer 設定</value>
+  </data>
+  <data name="ConflictPriority" xml:space="preserve">
+    <value>拆分優先，其次是兵裝庫，最後是快速轉移。</value>
+  </data>
+  <data name="DebugLog" xml:space="preserve">
+    <value>除錯記錄</value>
+  </data>
+  <data name="DebugLogWarning" xml:space="preserve">
+    <value>將詳細記錄寫入 /xllog。完成後請關閉。</value>
+  </data>
+  <data name="DepositEmptyFirst" xml:space="preserve">
+    <value>優先存入空欄位</value>
+  </data>
+  <data name="DepositEmptyFirstHelp" xml:space="preserve">
+    <value>先使用空欄位，而不是補滿未滿的堆疊。之後可整理分頁來合併堆疊。</value>
+  </data>
+  <data name="DescribeArmouryChest" xml:space="preserve">
+    <value>背包與兵裝庫之間</value>
+  </data>
+  <data name="DescribeArmouryOff" xml:space="preserve">
+    <value>開啟陸行鳥鞍囊、僱員或公會儲物櫃時才啟用</value>
+  </data>
+  <data name="DescribeFcChest" xml:space="preserve">
+    <value>背包與公會儲物櫃之間（目前分頁）</value>
+  </data>
+  <data name="DescribePaused" xml:space="preserve">
+    <value>僱員市場清單開啟時暫停</value>
+  </data>
+  <data name="DescribeRetainer" xml:space="preserve">
+    <value>背包與僱員之間</value>
+  </data>
+  <data name="DescribeRetainerSaddlebag" xml:space="preserve">
+    <value>背包與僱員物品移至陸行鳥鞍囊；陸行鳥鞍囊物品移至僱員</value>
+  </data>
+  <data name="DescribeSaddlebag" xml:space="preserve">
+    <value>背包與陸行鳥鞍囊之間</value>
+  </data>
+  <data name="DescribeSell" xml:space="preserve">
+    <value>將物品賣給商店</value>
+  </data>
+  <data name="DescribeTrade" xml:space="preserve">
+    <value>將物品放入交易</value>
+  </data>
+  <data name="EnableFcHelpers" xml:space="preserve">
+    <value>啟用公會儲物櫃輔助功能</value>
+  </data>
+  <data name="EnableFcHelpersHelp" xml:space="preserve">
+    <value>在背包、兵裝庫或水晶物品上使用快速轉移，會將物品存入目前開啟的公會儲物櫃分頁。在公會儲物櫃物品上使用則會取出物品。</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>啟用</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>關閉時，所有 QuickTransfer 快捷操作都會忽略。</value>
+  </data>
+  <data name="FcChest" xml:space="preserve">
+    <value>公會儲物櫃</value>
+  </data>
+  <data name="FcTidy" xml:space="preserve">
+    <value>公會儲物櫃：整理目前分頁</value>
+  </data>
+  <data name="FcTidyHelp" xml:space="preserve">
+    <value>公會儲物櫃沒有內建自動整理。此功能會一次移動一件物品，合併未滿的堆疊、填補空隙並整理目前分頁。</value>
+  </data>
+  <data name="FillQuantity" xml:space="preserve">
+    <value>自動填入數量</value>
+  </data>
+  <data name="FillQuantityHelp" xml:space="preserve">
+    <value>為公會儲物櫃移動和拆分堆疊填入並確認「要輸入多少？」數量。交易數量一律自動填入。</value>
+  </data>
+  <data name="KofiTooltip" xml:space="preserve">
+    <value>Ko-fi（整理物品也挺耗水的）</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="LeaveRetainerMarketAlone" xml:space="preserve">
+    <value>不要干擾僱員市場清單</value>
+  </data>
+  <data name="LeaveRetainerMarketAloneHelp" xml:space="preserve">
+    <value>在市場上架物品時，右鍵用於上架，因此快速轉移會避開操作。</value>
+  </data>
+  <data name="MiddleButton" xml:space="preserve">
+    <value>中鍵</value>
+  </data>
+  <data name="ModifierConflict" xml:space="preserve">
+    <value>{0} 和 {1} 都使用 {2}。</value>
+  </data>
+  <data name="ModifierLatch" xml:space="preserve">
+    <value>修飾鍵延時</value>
+  </data>
+  <data name="ModifierLatchHelp" xml:space="preserve">
+    <value>放開按鍵後，短按仍會在這段時間內生效，因此點擊時不必一直按住。</value>
+  </data>
+  <data name="Mouse4" xml:space="preserve">
+    <value>滑鼠 4</value>
+  </data>
+  <data name="Mouse5" xml:space="preserve">
+    <value>滑鼠 5</value>
+  </data>
+  <data name="PlusRightClick" xml:space="preserve">
+    <value>+ 右鍵</value>
+  </data>
+  <data name="QuickTransfer" xml:space="preserve">
+    <value>快速轉移</value>
+  </data>
+  <data name="QuickTransferIntro" xml:space="preserve">
+    <value>將物品移到適合的位置。以下清單中最先開啟的視窗會優先處理：</value>
+  </data>
+  <data name="ResetShortcuts" xml:space="preserve">
+    <value>重設快捷鍵</value>
+  </data>
+  <data name="ResetShortcutsHelp" xml:space="preserve">
+    <value>重設快捷鍵和滑鼠按鈕。公會儲物櫃和商店選項會保持不變。</value>
+  </data>
+  <data name="RightNow" xml:space="preserve">
+    <value>目前：{0}</value>
+  </data>
+  <data name="SellToVendors" xml:space="preserve">
+    <value>出售給商店</value>
+  </data>
+  <data name="SetDalamudLanguageTo" xml:space="preserve">
+    <value>將 Dalamud 的語言設為 {0} 才能使用此功能。</value>
+  </data>
+  <data name="Shortcuts" xml:space="preserve">
+    <value>快捷鍵</value>
+  </data>
+  <data name="SortHelp" xml:space="preserve">
+    <value>在背包、陸行鳥鞍囊、僱員或兵裝庫視窗上，按下其中一個按鈕即可整理。滑鼠 4／5 預設關閉，因為它們常用作上一頁／下一頁或按住說話。</value>
+  </data>
+  <data name="SortUnderCursor" xml:space="preserve">
+    <value>整理游標下的視窗</value>
+  </data>
+  <data name="Split" xml:space="preserve">
+    <value>拆分</value>
+  </data>
+  <data name="SplitHelp" xml:space="preserve">
+    <value>將堆疊拆成兩半。在公會儲物櫃物品上使用時，會取出一半。</value>
+  </data>
+  <data name="SplitStack" xml:space="preserve">
+    <value>將堆疊拆成兩半</value>
+  </data>
+  <data name="TableOpen" xml:space="preserve">
+    <value>已開啟的視窗</value>
+  </data>
+  <data name="TargetFcChestResult" xml:space="preserve">
+    <value>存入目前分頁，或取出物品</value>
+  </data>
+  <data name="TargetNothing" xml:space="preserve">
+    <value>其他視窗未開啟</value>
+  </data>
+  <data name="TargetRetainer" xml:space="preserve">
+    <value>僱員</value>
+  </data>
+  <data name="TargetRetainerSaddlebag" xml:space="preserve">
+    <value>僱員 + 陸行鳥鞍囊</value>
+  </data>
+  <data name="TargetSaddlebag" xml:space="preserve">
+    <value>陸行鳥鞍囊</value>
+  </data>
+  <data name="TargetTrade" xml:space="preserve">
+    <value>交易視窗</value>
+  </data>
+  <data name="TargetVendor" xml:space="preserve">
+    <value>商店</value>
+  </data>
+  <data name="TargetVendorResult" xml:space="preserve">
+    <value>出售物品</value>
+  </data>
+  <data name="TransferCooldown" xml:space="preserve">
+    <value>轉移冷卻時間</value>
+  </data>
+  <data name="TransferCooldownHelp" xml:space="preserve">
+    <value>兩次右鍵操作之間的最短間隔。若有物品移動被跳過，請調高此值。</value>
+  </data>
+</root>

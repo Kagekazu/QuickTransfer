@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Advanced" xml:space="preserve">
+    <value>고급</value>
+  </data>
+  <data name="ArmouryActions" xml:space="preserve">
+    <value>장비함 동작</value>
+  </data>
+  <data name="ArmouryHelp" xml:space="preserve">
+    <value>초코보 가방, 집사 또는 부대 금고를 열어 둔 상태에서 소지품과 장비함 사이로 장비를 옮깁니다. 다른 창을 열지 않았을 때는 빠른 이동이 이미 이 기능을 합니다.</value>
+  </data>
+  <data name="ArmouryInOut" xml:space="preserve">
+    <value>장비함 넣기 / 꺼내기</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>자동</value>
+  </data>
+  <data name="CommandHelp" xml:space="preserve">
+    <value>QuickTransfer 설정 열기</value>
+  </data>
+  <data name="ConflictPriority" xml:space="preserve">
+    <value>아이템 나누기, 장비함, 빠른 이동 순으로 우선 적용됩니다.</value>
+  </data>
+  <data name="DebugLog" xml:space="preserve">
+    <value>디버그 로그</value>
+  </data>
+  <data name="DebugLogWarning" xml:space="preserve">
+    <value>/xllog에 자세한 로그를 기록합니다. 다 쓰면 꺼 주세요.</value>
+  </data>
+  <data name="DepositEmptyFirst" xml:space="preserve">
+    <value>빈 칸에 먼저 넣기</value>
+  </data>
+  <data name="DepositEmptyFirstHelp" xml:space="preserve">
+    <value>일부만 쌓인 묶음에 더하기 전에 빈 칸을 사용합니다. 나중에 탭을 정리하면 묶음이 합쳐집니다.</value>
+  </data>
+  <data name="DescribeArmouryChest" xml:space="preserve">
+    <value>소지품과 장비함 사이</value>
+  </data>
+  <data name="DescribeArmouryOff" xml:space="preserve">
+    <value>초코보 가방, 집사 또는 부대 금고를 열 때까지 꺼짐</value>
+  </data>
+  <data name="DescribeFcChest" xml:space="preserve">
+    <value>소지품과 부대 금고 사이 (현재 탭)</value>
+  </data>
+  <data name="DescribePaused" xml:space="preserve">
+    <value>집사의 장터 목록이 열려 있으면 일시 정지</value>
+  </data>
+  <data name="DescribeRetainer" xml:space="preserve">
+    <value>소지품과 집사 사이</value>
+  </data>
+  <data name="DescribeRetainerSaddlebag" xml:space="preserve">
+    <value>소지품과 집사 아이템은 초코보 가방으로, 초코보 가방 아이템은 집사로 옮깁니다</value>
+  </data>
+  <data name="DescribeSaddlebag" xml:space="preserve">
+    <value>소지품과 초코보 가방 사이</value>
+  </data>
+  <data name="DescribeSell" xml:space="preserve">
+    <value>아이템을 상점에 판매합니다</value>
+  </data>
+  <data name="DescribeTrade" xml:space="preserve">
+    <value>아이템을 거래에 추가합니다</value>
+  </data>
+  <data name="EnableFcHelpers" xml:space="preserve">
+    <value>부대 금고 도우미 사용</value>
+  </data>
+  <data name="EnableFcHelpersHelp" xml:space="preserve">
+    <value>소지품, 장비함 또는 크리스탈 아이템에서 빠른 이동을 누르면 열린 금고 탭에 넣습니다. 금고 아이템에서는 꺼냅니다.</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>사용</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>끄면 모든 QuickTransfer 단축키가 무시됩니다.</value>
+  </data>
+  <data name="FcChest" xml:space="preserve">
+    <value>부대 금고</value>
+  </data>
+  <data name="FcTidy" xml:space="preserve">
+    <value>부대 금고: 현재 탭 정리</value>
+  </data>
+  <data name="FcTidyHelp" xml:space="preserve">
+    <value>부대 금고에는 자체 아이템 정렬 기능이 없습니다. 부분 묶음을 합치고 빈틈을 메우며 현재 탭을 한 번에 한 번씩 정렬합니다.</value>
+  </data>
+  <data name="FillQuantity" xml:space="preserve">
+    <value>수량 입력을 대신하기</value>
+  </data>
+  <data name="FillQuantityHelp" xml:space="preserve">
+    <value>부대 금고 이동과 묶음 나누기에서 "몇 개?" 입력창을 채우고 확인합니다. 거래 수량은 항상 입력합니다.</value>
+  </data>
+  <data name="KofiTooltip" xml:space="preserve">
+    <value>Ko-fi (정리에도 당 보충은 필수니까요)</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>언어</value>
+  </data>
+  <data name="LeaveRetainerMarketAlone" xml:space="preserve">
+    <value>집사 장터 목록은 건드리지 않기</value>
+  </data>
+  <data name="LeaveRetainerMarketAloneHelp" xml:space="preserve">
+    <value>장터에 아이템을 등록 중일 때는 우클릭이 등록에 쓰이므로 빠른 이동은 간섭하지 않습니다.</value>
+  </data>
+  <data name="MiddleButton" xml:space="preserve">
+    <value>가운데 버튼</value>
+  </data>
+  <data name="ModifierConflict" xml:space="preserve">
+    <value>{0}와 {1}이(가) 모두 {2}에 지정되어 있습니다.</value>
+  </data>
+  <data name="ModifierLatch" xml:space="preserve">
+    <value>보조 키 유지 시간</value>
+  </data>
+  <data name="ModifierLatchHelp" xml:space="preserve">
+    <value>키를 빠르게 눌렀다 놓아도 이 시간 동안 입력으로 인정되어 클릭할 때 계속 누르고 있을 필요가 없습니다.</value>
+  </data>
+  <data name="Mouse4" xml:space="preserve">
+    <value>마우스 4</value>
+  </data>
+  <data name="Mouse5" xml:space="preserve">
+    <value>마우스 5</value>
+  </data>
+  <data name="PlusRightClick" xml:space="preserve">
+    <value>+ 우클릭</value>
+  </data>
+  <data name="QuickTransfer" xml:space="preserve">
+    <value>빠른 이동</value>
+  </data>
+  <data name="QuickTransferIntro" xml:space="preserve">
+    <value>아이템을 알맞은 곳으로 옮깁니다. 목록에서 먼저 열린 창이 우선 적용됩니다:</value>
+  </data>
+  <data name="ResetShortcuts" xml:space="preserve">
+    <value>단축키 기본값으로 초기화</value>
+  </data>
+  <data name="ResetShortcutsHelp" xml:space="preserve">
+    <value>단축키와 마우스 버튼을 초기화합니다. 부대 금고 및 상점 설정은 유지됩니다.</value>
+  </data>
+  <data name="RightNow" xml:space="preserve">
+    <value>현재: {0}</value>
+  </data>
+  <data name="SellToVendors" xml:space="preserve">
+    <value>상점에 판매</value>
+  </data>
+  <data name="SetDalamudLanguageTo" xml:space="preserve">
+    <value>사용하려면 Dalamud 자체 언어를 {0}(으)로 설정하세요.</value>
+  </data>
+  <data name="Shortcuts" xml:space="preserve">
+    <value>단축키</value>
+  </data>
+  <data name="SortHelp" xml:space="preserve">
+    <value>소지품, 초코보 가방, 집사 또는 장비함 창 위에서 이 버튼 중 하나를 눌러 정렬합니다. 마우스 4 / 5는 뒤로 / 앞으로 또는 눌러 말하기에 쓰이는 경우가 많아 기본적으로 꺼져 있습니다.</value>
+  </data>
+  <data name="SortUnderCursor" xml:space="preserve">
+    <value>커서 아래 정렬</value>
+  </data>
+  <data name="Split" xml:space="preserve">
+    <value>아이템 나누기</value>
+  </data>
+  <data name="SplitHelp" xml:space="preserve">
+    <value>묶음을 반으로 나눕니다. 부대 금고 아이템에서는 절반을 꺼냅니다.</value>
+  </data>
+  <data name="SplitStack" xml:space="preserve">
+    <value>묶음을 반으로 나누기</value>
+  </data>
+  <data name="TableOpen" xml:space="preserve">
+    <value>열린 창</value>
+  </data>
+  <data name="TargetFcChestResult" xml:space="preserve">
+    <value>현재 탭에 넣거나 아이템 꺼내기</value>
+  </data>
+  <data name="TargetNothing" xml:space="preserve">
+    <value>다른 창 없음</value>
+  </data>
+  <data name="TargetRetainer" xml:space="preserve">
+    <value>집사</value>
+  </data>
+  <data name="TargetRetainerSaddlebag" xml:space="preserve">
+    <value>집사 + 초코보 가방</value>
+  </data>
+  <data name="TargetSaddlebag" xml:space="preserve">
+    <value>초코보 가방</value>
+  </data>
+  <data name="TargetTrade" xml:space="preserve">
+    <value>거래 창</value>
+  </data>
+  <data name="TargetVendor" xml:space="preserve">
+    <value>상점</value>
+  </data>
+  <data name="TargetVendorResult" xml:space="preserve">
+    <value>아이템 판매</value>
+  </data>
+  <data name="TransferCooldown" xml:space="preserve">
+    <value>이동 대기 시간</value>
+  </data>
+  <data name="TransferCooldownHelp" xml:space="preserve">
+    <value>두 번의 우클릭 동작 사이 최소 시간입니다. 이동을 건너뛰면 늘려 보세요.</value>
+  </data>
+</root>

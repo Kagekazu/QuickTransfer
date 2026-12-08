@@ -9,22 +9,23 @@ namespace QuickTransfer;
 public class PluginUI : Window
 {
     private const string WindowId = "QuickTransfer";
-    private const float ControlColumn = 230f;
+    private const float MinControlColumn = 230f;
 
     private static readonly Vector4 WarningColor = new(0.95f, 0.75f, 0.35f, 1f);
 
-    private static readonly (string Open, string Result)[] QuickTransferTargets =
+    private static (string Open, string Result)[] QuickTransferTargets =>
     [
-        ("Vendor", "Sells the item"),
-        ("Trade window", "Adds the item to the trade"),
-        ("FC chest", "Deposits to the current tab, or takes the item out"),
-        ("Retainer + saddlebag", "Inventory and retainer items to the saddlebag, saddlebag items to the retainer"),
-        ("Retainer", "Between inventory and retainer"),
-        ("Saddlebag", "Between inventory and saddlebag"),
-        ("Nothing else", "Between inventory and Armoury Chest")
+        (QuickTransferStrings.TargetVendor, QuickTransferStrings.TargetVendorResult),
+        (QuickTransferStrings.TargetTrade, QuickTransferStrings.DescribeTrade),
+        (QuickTransferStrings.FcChest, QuickTransferStrings.TargetFcChestResult),
+        (QuickTransferStrings.TargetRetainerSaddlebag, QuickTransferStrings.DescribeRetainerSaddlebag),
+        (QuickTransferStrings.TargetRetainer, QuickTransferStrings.DescribeRetainer),
+        (QuickTransferStrings.TargetSaddlebag, QuickTransferStrings.DescribeSaddlebag),
+        (QuickTransferStrings.TargetNothing, QuickTransferStrings.DescribeArmouryChest)
     ];
 
     private readonly Configuration config;
+    private float controlColumn = MinControlColumn;
 
     public PluginUI(Configuration config)
         : base($"QuickTransfer v{Svc.PluginInterface.Manifest.AssemblyVersion}###{WindowId}", ImGuiWindowFlags.AlwaysAutoResize)
@@ -34,7 +35,7 @@ public class PluginUI : Window
         TitleBarButtons.Add(new()
         {
             Icon = FontAwesomeIcon.Heart,
-            ShowTooltip = () => ImGui.SetTooltip("Ko-fi (because sorting is thirsty work)"),
+            ShowTooltip = () => ImGui.SetTooltip(QuickTransferStrings.KofiTooltip),
             Click = _ => Process.Start(new ProcessStartInfo
             {
                 FileName = "https://ko-fi.com/kagekazu",
@@ -59,12 +60,17 @@ public class PluginUI : Window
 
     public override void Draw()
     {
-        Toggle("Enabled", config.Enabled, v => config.Enabled = v);
-        ImGuiComponents.HelpMarker("When off, every QuickTransfer shortcut is ignored.");
+        controlColumn = ControlColumnFor();
+        Toggle(QuickTransferStrings.Enabled, config.Enabled, v => config.Enabled = v);
+        ImGuiComponents.HelpMarker(QuickTransferStrings.EnabledHelp);
+
+        ImGui.TextUnformatted(QuickTransferStrings.Language);
+        ImGui.SameLine(controlColumn);
+        DrawLanguageCombo();
 
         if (ModifierBindings.HasModifierConflict(config, out var conflict))
         {
-            ImGui.TextColored(WarningColor, $"{conflict} Split wins, then Armoury, then Quick transfer.");
+            ImGui.TextColored(WarningColor, $"{conflict} {QuickTransferStrings.ConflictPriority}");
         }
 
         ImGui.Spacing();
@@ -75,7 +81,7 @@ public class PluginUI : Window
 
     private void DrawShortcuts()
     {
-        if (!ImGui.CollapsingHeader("Shortcuts", ImGuiTreeNodeFlags.DefaultOpen))
+        if (!ImGui.CollapsingHeader($"{QuickTransferStrings.Shortcuts}###Shortcuts", ImGuiTreeNodeFlags.DefaultOpen))
         {
             return;
         }
@@ -83,7 +89,7 @@ public class PluginUI : Window
         var open = OpenWindows.Current();
 
         DrawModifierRow(
-            "Quick transfer",
+            QuickTransferStrings.QuickTransfer,
             config.EnableShiftQuickTransfer,
             config.ShiftActionModifier,
             v => config.EnableShiftQuickTransfer = v,
@@ -93,71 +99,71 @@ public class PluginUI : Window
         {
             LiveLine(ContextMenuHandler.DescribeQuickTransfer(config, open));
 
-            Toggle("Sell to vendors", config.EnableVendorQuickSell, v => config.EnableVendorQuickSell = v);
-            Toggle("Leave the retainer market list alone", config.YieldQuickTransferOnRetainerSellList, v => config.YieldQuickTransferOnRetainerSellList = v);
-            ImGuiComponents.HelpMarker("While you are listing items on the market board, right-clicks are for listing, so Quick transfer stays out of the way.");
+            Toggle(QuickTransferStrings.SellToVendors, config.EnableVendorQuickSell, v => config.EnableVendorQuickSell = v);
+            Toggle(QuickTransferStrings.LeaveRetainerMarketAlone, config.YieldQuickTransferOnRetainerSellList, v => config.YieldQuickTransferOnRetainerSellList = v);
+            ImGuiComponents.HelpMarker(QuickTransferStrings.LeaveRetainerMarketAloneHelp);
         });
 
         DrawModifierRow(
-            "Armoury in / out",
+            QuickTransferStrings.ArmouryInOut,
             config.EnableCtrlArmoury,
             config.CtrlActionModifier,
             v => config.EnableCtrlArmoury = v,
             v => config.CtrlActionModifier = v);
-        ImGuiComponents.HelpMarker("Moves gear between your inventory and the Armoury Chest while a saddlebag, retainer or FC chest is open. With nothing else open, Quick transfer already does this.");
+        ImGuiComponents.HelpMarker(QuickTransferStrings.ArmouryHelp);
         Indent(config.EnableCtrlArmoury, () => LiveLine(ContextMenuHandler.DescribeArmoury(open)));
 
         DrawModifierRow(
-            "Split stack in half",
+            QuickTransferStrings.SplitStack,
             config.EnableAltSplit,
             config.AltActionModifier,
             v => config.EnableAltSplit = v,
             v => config.AltActionModifier = v);
-        ImGuiComponents.HelpMarker("Splits a stack into two halves. On an FC chest item, takes half of it out.");
+        ImGuiComponents.HelpMarker(QuickTransferStrings.SplitHelp);
 
-        Toggle("Sort under cursor", config.EnableMiddleClickSort, v => config.EnableMiddleClickSort = v);
-        ImGui.SameLine(ControlColumn);
+        Toggle(QuickTransferStrings.SortUnderCursor, config.EnableMiddleClickSort, v => config.EnableMiddleClickSort = v);
+        ImGui.SameLine(controlColumn);
         using (ImRaii.Disabled(!config.EnableMiddleClickSort))
         {
-            Toggle("Middle", config.MiddleClickUseMButton, v => config.MiddleClickUseMButton = v);
+            Toggle(QuickTransferStrings.MiddleButton, config.MiddleClickUseMButton, v => config.MiddleClickUseMButton = v);
             ImGui.SameLine();
-            Toggle("Mouse 4", config.MiddleClickUseXButton1, v => config.MiddleClickUseXButton1 = v);
+            Toggle(QuickTransferStrings.Mouse4, config.MiddleClickUseXButton1, v => config.MiddleClickUseXButton1 = v);
             ImGui.SameLine();
-            Toggle("Mouse 5", config.MiddleClickUseXButton2, v => config.MiddleClickUseXButton2 = v);
+            Toggle(QuickTransferStrings.Mouse5, config.MiddleClickUseXButton2, v => config.MiddleClickUseXButton2 = v);
         }
 
-        ImGuiComponents.HelpMarker("Click with one of these buttons over an inventory, saddlebag, retainer or armoury window to sort it. Mouse 4 / 5 are off by default because they are often Back / Forward or push-to-talk.");
+        ImGuiComponents.HelpMarker(QuickTransferStrings.SortHelp);
         Indent(config.EnableMiddleClickSort, () =>
         {
             using (ImRaii.Disabled(!config.EnableCompanyChest))
             {
-                Toggle("FC chest: tidy the current tab", config.EnableCompanyChestMiddleClickOrganize, v => config.EnableCompanyChestMiddleClickOrganize = v);
+                Toggle(QuickTransferStrings.FcTidy, config.EnableCompanyChestMiddleClickOrganize, v => config.EnableCompanyChestMiddleClickOrganize = v);
             }
 
-            ImGuiComponents.HelpMarker("The FC chest has no Sort of its own. This stacks partial stacks, closes gaps and sorts the tab you are on, one move at a time.");
+            ImGuiComponents.HelpMarker(QuickTransferStrings.FcTidyHelp);
         });
 
         ImGui.Spacing();
         ImGui.Spacing();
-        Toggle("Fill in quantity prompts for me", config.AutoConfirmCompanyChestQuantity, v => config.AutoConfirmCompanyChestQuantity = v);
-        ImGuiComponents.HelpMarker("Fills in and confirms the \"How many?\" box for FC chest moves and stack splits. Trade amounts are always filled in.");
+        Toggle(QuickTransferStrings.FillQuantity, config.AutoConfirmCompanyChestQuantity, v => config.AutoConfirmCompanyChestQuantity = v);
+        ImGuiComponents.HelpMarker(QuickTransferStrings.FillQuantityHelp);
         ImGui.Spacing();
     }
 
     private void DrawCompanyChest()
     {
-        if (!ImGui.CollapsingHeader("FC chest", ImGuiTreeNodeFlags.DefaultOpen))
+        if (!ImGui.CollapsingHeader($"{QuickTransferStrings.FcChest}###FcChest", ImGuiTreeNodeFlags.DefaultOpen))
         {
             return;
         }
 
-        Toggle("Enable FC chest helpers", config.EnableCompanyChest, v => config.EnableCompanyChest = v);
-        ImGuiComponents.HelpMarker("Quick transfer on an inventory, armoury or crystal item deposits it to the chest tab you have open. On a chest item, it takes it out.");
+        Toggle(QuickTransferStrings.EnableFcHelpers, config.EnableCompanyChest, v => config.EnableCompanyChest = v);
+        ImGuiComponents.HelpMarker(QuickTransferStrings.EnableFcHelpersHelp);
 
         using (ImRaii.Disabled(!config.EnableCompanyChest))
         {
-            Toggle("Deposit into empty slots first", config.CompanyChestDepositEmptySlotsFirst, v => config.CompanyChestDepositEmptySlotsFirst = v);
-            ImGuiComponents.HelpMarker("Uses an empty slot before topping up a partial stack. Tidy the tab later to merge stacks.");
+            Toggle(QuickTransferStrings.DepositEmptyFirst, config.CompanyChestDepositEmptySlotsFirst, v => config.CompanyChestDepositEmptySlotsFirst = v);
+            ImGuiComponents.HelpMarker(QuickTransferStrings.DepositEmptyFirstHelp);
         }
 
         ImGui.Spacing();
@@ -165,31 +171,31 @@ public class PluginUI : Window
 
     private void DrawAdvanced()
     {
-        if (!ImGui.CollapsingHeader("Advanced"))
+        if (!ImGui.CollapsingHeader($"{QuickTransferStrings.Advanced}###Advanced"))
         {
             return;
         }
 
-        Slider("Modifier latch", "##ModifierLatchMs", config.ModifierLatchMs, 0, 500, v => config.ModifierLatchMs = v);
-        ImGuiComponents.HelpMarker("A quick tap of the key still counts for this long after you let go, so you don't have to hold it while clicking.");
+        Slider(QuickTransferStrings.ModifierLatch, "##ModifierLatchMs", config.ModifierLatchMs, 0, 500, v => config.ModifierLatchMs = v);
+        ImGuiComponents.HelpMarker(QuickTransferStrings.ModifierLatchHelp);
 
-        Slider("Transfer cooldown", "##TransferCooldownMs", config.TransferCooldownMs, 0, 1000, v => config.TransferCooldownMs = v);
-        ImGuiComponents.HelpMarker("Shortest time between two right-click actions. Raise it if moves get skipped.");
+        Slider(QuickTransferStrings.TransferCooldown, "##TransferCooldownMs", config.TransferCooldownMs, 0, 1000, v => config.TransferCooldownMs = v);
+        ImGuiComponents.HelpMarker(QuickTransferStrings.TransferCooldownHelp);
 
-        Toggle("Debug log", config.DebugMode, v => config.DebugMode = v);
+        Toggle(QuickTransferStrings.DebugLog, config.DebugMode, v => config.DebugMode = v);
         if (config.DebugMode)
         {
             ImGui.SameLine();
-            ImGui.TextColored(WarningColor, "Writes detailed logs to /xllog. Turn off when done.");
+            ImGui.TextColored(WarningColor, QuickTransferStrings.DebugLogWarning);
         }
 
-        if (ImGui.Button("Reset shortcuts to defaults"))
+        if (ImGui.Button(QuickTransferStrings.ResetShortcuts))
         {
             config.ResetKeybindingsToDefaults();
             config.OnSettingChanged();
         }
 
-        ImGuiComponents.HelpMarker("Resets the shortcut keys and mouse buttons. FC chest and vendor options stay as they are.");
+        ImGuiComponents.HelpMarker(QuickTransferStrings.ResetShortcutsHelp);
     }
 
     private void DrawModifierRow(
@@ -200,7 +206,7 @@ public class PluginUI : Window
         Action<VirtualKey> setModifier)
     {
         Toggle(label, enabled, setEnabled);
-        ImGui.SameLine(ControlColumn);
+        ImGui.SameLine(controlColumn);
         using (ImRaii.Disabled(!enabled))
         {
             ImGui.SetNextItemWidth(100);
@@ -210,7 +216,7 @@ public class PluginUI : Window
             }
 
             ImGui.SameLine();
-            ImGui.TextUnformatted("+ right-click");
+            ImGui.TextUnformatted(QuickTransferStrings.PlusRightClick);
         }
     }
 
@@ -248,6 +254,91 @@ public class PluginUI : Window
         return changed;
     }
 
+    private void DrawLanguageCombo()
+    {
+        var languages = Localization.SupportedLanguages;
+        var current = Array.FindIndex(languages, language => language.Code == config.Language);
+        ImGui.SetNextItemWidth(180);
+        using var combo = ImRaii.Combo("##Language", current < 0 ? QuickTransferStrings.Automatic : LanguageLabel(languages[current]));
+        if (!combo)
+        {
+            return;
+        }
+
+        if (ImGui.Selectable(QuickTransferStrings.Automatic, current < 0))
+        {
+            SetLanguage(string.Empty);
+        }
+
+        foreach (var language in languages)
+        {
+            // Dalamud only loads Korean / Chinese glyphs when Dalamud itself uses that language; without them the window is boxes.
+            var drawable = CanDrawLanguage(language.Code, language.Name);
+            if (ImGui.Selectable(LanguageLabel(language), language.Code == config.Language, drawable ? ImGuiSelectableFlags.None : ImGuiSelectableFlags.Disabled))
+            {
+                SetLanguage(language.Code);
+            }
+
+            if (!drawable && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            {
+                ImGui.SetTooltip(string.Format(QuickTransferStrings.Culture, QuickTransferStrings.SetDalamudLanguageTo, language.EnglishName));
+            }
+        }
+    }
+
+    private void SetLanguage(string code)
+    {
+        config.Language = code;
+        Localization.Apply();
+        config.OnSettingChanged();
+    }
+
+    private static string LanguageLabel((string Code, string Name, string EnglishName) language) =>
+        CanDraw(language.Name) ? language.Name : language.EnglishName;
+
+    private static bool CanDrawLanguage(string code, string name)
+    {
+        if (!CanDraw(name))
+        {
+            return false;
+        }
+
+        var culture = Localization.CultureFor(code);
+        foreach (var key in new[] { nameof(QuickTransferStrings.Language), nameof(QuickTransferStrings.Automatic), nameof(QuickTransferStrings.Shortcuts), nameof(QuickTransferStrings.QuickTransferIntro) })
+        {
+            if (!CanDraw(QuickTransferStrings.ResourceManager.GetString(key, culture) ?? string.Empty))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static unsafe bool CanDraw(string text)
+    {
+        var font = ImGui.GetFont();
+        foreach (var character in text)
+        {
+            if (character > 0x7F && font.FindGlyphNoFallback(character) == null)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static float ControlColumnFor()
+    {
+        var style = ImGui.GetStyle();
+        var checkbox = ImGui.GetFrameHeight() + style.ItemInnerSpacing.X;
+        var widest = Math.Max(
+            new[] { QuickTransferStrings.QuickTransfer, QuickTransferStrings.ArmouryInOut, QuickTransferStrings.SplitStack, QuickTransferStrings.SortUnderCursor }.Max(l => ImGui.CalcTextSize(l).X) + checkbox,
+            new[] { QuickTransferStrings.ModifierLatch, QuickTransferStrings.TransferCooldown, QuickTransferStrings.Language }.Max(l => ImGui.CalcTextSize(l).X));
+        return Math.Max(MinControlColumn, widest + (style.ItemSpacing.X * 2));
+    }
+
     private static void QuickTransferHelp()
     {
         ImGui.SameLine();
@@ -262,15 +353,15 @@ public class PluginUI : Window
         }
 
         using var tooltip = ImRaii.Tooltip();
-        ImGui.TextUnformatted("Moves the item where it belongs. The first window in this list that is open wins:");
+        ImGui.TextUnformatted(QuickTransferStrings.QuickTransferIntro);
         using var table = ImRaii.Table("QuickTransferTargets", 2, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg);
         if (!table)
         {
             return;
         }
 
-        ImGui.TableSetupColumn("Open");
-        ImGui.TableSetupColumn("Quick transfer");
+        ImGui.TableSetupColumn(QuickTransferStrings.TableOpen);
+        ImGui.TableSetupColumn(QuickTransferStrings.QuickTransfer);
         ImGui.TableHeadersRow();
         foreach (var (window, result) in QuickTransferTargets)
         {
@@ -286,7 +377,7 @@ public class PluginUI : Window
     {
         if (config.Enabled)
         {
-            ImGui.TextColored(QuickTransferTheme.Slate, $"Right now: {text}");
+            ImGui.TextColored(QuickTransferTheme.Slate, string.Format(QuickTransferStrings.Culture, QuickTransferStrings.RightNow, text));
         }
     }
 
@@ -302,7 +393,7 @@ public class PluginUI : Window
     private void Slider(string label, string id, int value, int min, int max, Action<int> set)
     {
         ImGui.TextUnformatted(label);
-        ImGui.SameLine(ControlColumn);
+        ImGui.SameLine(controlColumn);
         ImGui.SetNextItemWidth(180);
         if (ImGui.SliderInt(id, ref value, min, max, "%d ms"))
         {

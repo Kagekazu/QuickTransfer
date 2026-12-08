@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Advanced" xml:space="preserve">
+    <value>詳細設定</value>
+  </data>
+  <data name="ArmouryActions" xml:space="preserve">
+    <value>アーマリーチェスト操作</value>
+  </data>
+  <data name="ArmouryHelp" xml:space="preserve">
+    <value>チョコボかばん、リテイナー、カンパニーチェストのいずれかを開いている間、所持品とアーマリーチェストの間で装備を移動します。他に何も開いていない場合は、クイック移動が同じ動作をします。</value>
+  </data>
+  <data name="ArmouryInOut" xml:space="preserve">
+    <value>アーマリーチェスト 入れる / 出す</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="CommandHelp" xml:space="preserve">
+    <value>QuickTransferの設定を開く</value>
+  </data>
+  <data name="ConflictPriority" xml:space="preserve">
+    <value>分割が優先され、次にアーマリーチェスト、最後にクイック移動です。</value>
+  </data>
+  <data name="DebugLog" xml:space="preserve">
+    <value>デバッグログ</value>
+  </data>
+  <data name="DebugLogWarning" xml:space="preserve">
+    <value>/xllogに詳細なログを書き出します。終わったらオフにしてください。</value>
+  </data>
+  <data name="DepositEmptyFirst" xml:space="preserve">
+    <value>空いているマスに先に入れる</value>
+  </data>
+  <data name="DepositEmptyFirstHelp" xml:space="preserve">
+    <value>端数のスタックに足す前に、空いているマスを使います。あとでタブを整理するとスタックがまとまります。</value>
+  </data>
+  <data name="DescribeArmouryChest" xml:space="preserve">
+    <value>所持品とアーマリーチェストの間</value>
+  </data>
+  <data name="DescribeArmouryOff" xml:space="preserve">
+    <value>チョコボかばん、リテイナー、カンパニーチェストを開くまでオフ</value>
+  </data>
+  <data name="DescribeFcChest" xml:space="preserve">
+    <value>所持品とカンパニーチェストの間（表示中のタブ）</value>
+  </data>
+  <data name="DescribePaused" xml:space="preserve">
+    <value>リテイナーのマーケット出品リストを開いている間は停止中</value>
+  </data>
+  <data name="DescribeRetainer" xml:space="preserve">
+    <value>所持品とリテイナーの間</value>
+  </data>
+  <data name="DescribeRetainerSaddlebag" xml:space="preserve">
+    <value>所持品とリテイナーのアイテムはチョコボかばんへ、チョコボかばんのアイテムはリテイナーへ</value>
+  </data>
+  <data name="DescribeSaddlebag" xml:space="preserve">
+    <value>所持品とチョコボかばんの間</value>
+  </data>
+  <data name="DescribeSell" xml:space="preserve">
+    <value>アイテムをショップに売却します</value>
+  </data>
+  <data name="DescribeTrade" xml:space="preserve">
+    <value>アイテムをトレードに追加します</value>
+  </data>
+  <data name="EnableFcHelpers" xml:space="preserve">
+    <value>カンパニーチェスト補助を有効にする</value>
+  </data>
+  <data name="EnableFcHelpersHelp" xml:space="preserve">
+    <value>所持品、アーマリーチェスト、クリスタルのアイテムにクイック移動を使うと、開いているカンパニーチェストのタブに預けます。カンパニーチェストのアイテムに使うと取り出します。</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>オフにすると、QuickTransferのショートカットはすべて無視されます。</value>
+  </data>
+  <data name="FcChest" xml:space="preserve">
+    <value>カンパニーチェスト</value>
+  </data>
+  <data name="FcTidy" xml:space="preserve">
+    <value>カンパニーチェスト：表示中のタブを整理</value>
+  </data>
+  <data name="FcTidyHelp" xml:space="preserve">
+    <value>カンパニーチェストには「せいとん」がありません。端数のスタックをまとめ、すき間を詰め、表示中のタブを1手ずつ並べ替えます。</value>
+  </data>
+  <data name="FillQuantity" xml:space="preserve">
+    <value>個数の入力を自動で行う</value>
+  </data>
+  <data name="FillQuantityHelp" xml:space="preserve">
+    <value>カンパニーチェストの移動とスタックの分割で、個数入力欄に自動で入力して確定します。トレードの個数は常に自動で入力されます。</value>
+  </data>
+  <data name="KofiTooltip" xml:space="preserve">
+    <value>Ko-fi（せいとんはのどが渇く）</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="LeaveRetainerMarketAlone" xml:space="preserve">
+    <value>リテイナーのマーケット出品中は動作しない</value>
+  </data>
+  <data name="LeaveRetainerMarketAloneHelp" xml:space="preserve">
+    <value>マーケットに出品している間は右クリックを出品に使うため、クイック移動は動作しません。</value>
+  </data>
+  <data name="MiddleButton" xml:space="preserve">
+    <value>中ボタン</value>
+  </data>
+  <data name="ModifierConflict" xml:space="preserve">
+    <value>{0}と{1}が両方とも{2}を使っています。</value>
+  </data>
+  <data name="ModifierLatch" xml:space="preserve">
+    <value>キー入力の猶予</value>
+  </data>
+  <data name="ModifierLatchHelp" xml:space="preserve">
+    <value>キーを軽く押して離しても、この時間内なら押したままとして扱います。クリック中にキーを押し続ける必要はありません。</value>
+  </data>
+  <data name="Mouse4" xml:space="preserve">
+    <value>マウスボタン4</value>
+  </data>
+  <data name="Mouse5" xml:space="preserve">
+    <value>マウスボタン5</value>
+  </data>
+  <data name="PlusRightClick" xml:space="preserve">
+    <value>+ 右クリック</value>
+  </data>
+  <data name="QuickTransfer" xml:space="preserve">
+    <value>クイック移動</value>
+  </data>
+  <data name="QuickTransferIntro" xml:space="preserve">
+    <value>アイテムを適切な場所へ移動します。このリストで上にある開いているウィンドウが優先されます：</value>
+  </data>
+  <data name="ResetShortcuts" xml:space="preserve">
+    <value>ショートカットを初期設定に戻す</value>
+  </data>
+  <data name="ResetShortcutsHelp" xml:space="preserve">
+    <value>ショートカットのキーとマウスボタンを初期設定に戻します。カンパニーチェストとショップの設定はそのままです。</value>
+  </data>
+  <data name="RightNow" xml:space="preserve">
+    <value>現在：{0}</value>
+  </data>
+  <data name="SellToVendors" xml:space="preserve">
+    <value>ショップに売却する</value>
+  </data>
+  <data name="SetDalamudLanguageTo" xml:space="preserve">
+    <value>使用するには、Dalamud自体の言語を{0}に設定してください。</value>
+  </data>
+  <data name="Shortcuts" xml:space="preserve">
+    <value>ショートカット</value>
+  </data>
+  <data name="SortHelp" xml:space="preserve">
+    <value>所持品、チョコボかばん、リテイナー、アーマリーチェストのウィンドウの上でこれらのボタンを押すと、せいとんします。マウスボタン4 / 5は「戻る / 進む」やプッシュトゥトークに使われることが多いため、初期設定ではオフです。</value>
+  </data>
+  <data name="SortUnderCursor" xml:space="preserve">
+    <value>カーソル下をせいとん</value>
+  </data>
+  <data name="Split" xml:space="preserve">
+    <value>分割</value>
+  </data>
+  <data name="SplitHelp" xml:space="preserve">
+    <value>スタックを半分に分けます。カンパニーチェストのアイテムでは半分を取り出します。</value>
+  </data>
+  <data name="SplitStack" xml:space="preserve">
+    <value>スタックを半分に分ける</value>
+  </data>
+  <data name="TableOpen" xml:space="preserve">
+    <value>開いているウィンドウ</value>
+  </data>
+  <data name="TargetFcChestResult" xml:space="preserve">
+    <value>表示中のタブに預ける、またはアイテムを取り出す</value>
+  </data>
+  <data name="TargetNothing" xml:space="preserve">
+    <value>それ以外</value>
+  </data>
+  <data name="TargetRetainer" xml:space="preserve">
+    <value>リテイナー</value>
+  </data>
+  <data name="TargetRetainerSaddlebag" xml:space="preserve">
+    <value>リテイナー + チョコボかばん</value>
+  </data>
+  <data name="TargetSaddlebag" xml:space="preserve">
+    <value>チョコボかばん</value>
+  </data>
+  <data name="TargetTrade" xml:space="preserve">
+    <value>トレード画面</value>
+  </data>
+  <data name="TargetVendor" xml:space="preserve">
+    <value>ショップ</value>
+  </data>
+  <data name="TargetVendorResult" xml:space="preserve">
+    <value>アイテムを売却</value>
+  </data>
+  <data name="TransferCooldown" xml:space="preserve">
+    <value>移動の間隔</value>
+  </data>
+  <data name="TransferCooldownHelp" xml:space="preserve">
+    <value>右クリック操作どうしの最短間隔です。移動が抜ける場合は値を上げてください。</value>
+  </data>
+</root>

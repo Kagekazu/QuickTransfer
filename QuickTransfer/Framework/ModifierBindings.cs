@@ -28,46 +28,23 @@ public static class ModifierBindings
          configuration.MiddleClickUseXButton1 && pressed.HasFlag(MouseButtonFlags.XBUTTON1) ||
          configuration.MiddleClickUseXButton2 && pressed.HasFlag(MouseButtonFlags.XBUTTON2));
 
-    public static string FormatRightClickBinding(VirtualKey modifier) => $"{GetDisplayName(modifier)} + Right-click";
-
-    public static string FormatMiddleClickBinding(Configuration configuration)
-    {
-        var parts = new List<string>(3);
-        if (configuration.MiddleClickUseMButton)
-        {
-            parts.Add("Middle-click");
-        }
-
-        if (configuration.MiddleClickUseXButton1)
-        {
-            parts.Add("Mouse 4");
-        }
-
-        if (configuration.MiddleClickUseXButton2)
-        {
-            parts.Add("Mouse 5");
-        }
-
-        return parts.Count == 0 ? "(disabled)" : string.Join(" / ", parts);
-    }
-
     public static bool HasModifierConflict(Configuration configuration, out string conflict)
     {
         conflict = string.Empty;
         var bindings = new List<(string Label, VirtualKey Key)>(3);
         if (configuration.EnableShiftQuickTransfer)
         {
-            bindings.Add(("Quick transfer", configuration.ShiftActionModifier));
+            bindings.Add((QuickTransferStrings.QuickTransfer, configuration.ShiftActionModifier));
         }
 
         if (configuration.EnableCtrlArmoury)
         {
-            bindings.Add(("Armoury actions", configuration.CtrlActionModifier));
+            bindings.Add((QuickTransferStrings.ArmouryActions, configuration.CtrlActionModifier));
         }
 
         if (configuration.EnableAltSplit)
         {
-            bindings.Add(("Split", configuration.AltActionModifier));
+            bindings.Add((QuickTransferStrings.Split, configuration.AltActionModifier));
         }
 
         for (var i = 0; i < bindings.Count; i++)
@@ -76,7 +53,7 @@ public static class ModifierBindings
             {
                 if (bindings[i].Key == bindings[j].Key)
                 {
-                    conflict = $"{bindings[i].Label} and {bindings[j].Label} both use {GetDisplayName(bindings[i].Key)}.";
+                    conflict = string.Format(QuickTransferStrings.Culture, QuickTransferStrings.ModifierConflict, bindings[i].Label, bindings[j].Label, GetDisplayName(bindings[i].Key));
                     return true;
                 }
             }

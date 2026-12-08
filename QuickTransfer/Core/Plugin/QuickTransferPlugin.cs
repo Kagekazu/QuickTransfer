@@ -70,10 +70,7 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         pluginUi = new(Configuration);
         windowSystem.AddWindow(pluginUi);
 
-        Svc.Commands.AddHandler(QuickTransferConstants.CommandName, new(OnCommand)
-        {
-            HelpMessage = "Open QuickTransfer settings"
-        });
+        Localization.Init(Configuration, RegisterCommand);
 
         Svc.PluginInterface.UiBuilder.Draw += windowSystem.Draw;
         Svc.PluginInterface.UiBuilder.OpenConfigUi += OpenConfigUi;
@@ -98,6 +95,15 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         return Task.CompletedTask;
     }
 
+    private void RegisterCommand()
+    {
+        Svc.Commands.RemoveHandler(QuickTransferConstants.CommandName);
+        Svc.Commands.AddHandler(QuickTransferConstants.CommandName, new(OnCommand)
+        {
+            HelpMessage = QuickTransferStrings.CommandHelp
+        });
+    }
+
     public ValueTask DisposeAsync()
     {
         if (!ecommonsInitialized)
@@ -116,6 +122,7 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
 
         try
         {
+            Localization.Dispose();
             Svc.Framework.Update -= OnFrameworkUpdate;
             Svc.ContextMenu.OnMenuOpened -= OnContextMenuOpened;
             Svc.Chat.LogMessage -= OnLogMessage;

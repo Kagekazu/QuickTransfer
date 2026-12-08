@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Advanced" xml:space="preserve">
+    <value>Avancé</value>
+  </data>
+  <data name="ArmouryActions" xml:space="preserve">
+    <value>Actions de l’Arsenal</value>
+  </data>
+  <data name="ArmouryHelp" xml:space="preserve">
+    <value>Déplace l’équipement entre votre inventaire et l’Arsenal lorsqu’une sacoche chocobo, un servant ou un coffre de compagnie est ouvert. Si rien d’autre n’est ouvert, Transfert rapide s’en charge déjà.</value>
+  </data>
+  <data name="ArmouryInOut" xml:space="preserve">
+    <value>Entrée / sortie de l’Arsenal</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>Automatique</value>
+  </data>
+  <data name="CommandHelp" xml:space="preserve">
+    <value>Ouvrir les paramètres de QuickTransfer</value>
+  </data>
+  <data name="ConflictPriority" xml:space="preserve">
+    <value>Diviser d’abord, puis Arsenal, puis Transfert rapide.</value>
+  </data>
+  <data name="DebugLog" xml:space="preserve">
+    <value>Journal de débogage</value>
+  </data>
+  <data name="DebugLogWarning" xml:space="preserve">
+    <value>Écrit des journaux détaillés dans /xllog. Désactivez-le une fois terminé.</value>
+  </data>
+  <data name="DepositEmptyFirst" xml:space="preserve">
+    <value>Déposer d’abord dans les cases vides</value>
+  </data>
+  <data name="DepositEmptyFirstHelp" xml:space="preserve">
+    <value>Utilise une case vide avant de compléter une pile partielle. Rangez ensuite l’onglet pour regrouper les piles.</value>
+  </data>
+  <data name="DescribeArmouryChest" xml:space="preserve">
+    <value>Entre l’inventaire et l’Arsenal</value>
+  </data>
+  <data name="DescribeArmouryOff" xml:space="preserve">
+    <value>Désactivé jusqu’à l’ouverture d’une sacoche chocobo, d’un servant ou d’un coffre de compagnie</value>
+  </data>
+  <data name="DescribeFcChest" xml:space="preserve">
+    <value>Entre l’inventaire et le coffre de compagnie (onglet actuel)</value>
+  </data>
+  <data name="DescribePaused" xml:space="preserve">
+    <value>En pause tant que la liste du marché du servant est ouverte</value>
+  </data>
+  <data name="DescribeRetainer" xml:space="preserve">
+    <value>Entre l’inventaire et le servant</value>
+  </data>
+  <data name="DescribeRetainerSaddlebag" xml:space="preserve">
+    <value>Objets de l’inventaire et du servant vers la sacoche chocobo, objets de la sacoche vers le servant</value>
+  </data>
+  <data name="DescribeSaddlebag" xml:space="preserve">
+    <value>Entre l’inventaire et la sacoche chocobo</value>
+  </data>
+  <data name="DescribeSell" xml:space="preserve">
+    <value>Vend l’objet au marchand</value>
+  </data>
+  <data name="DescribeTrade" xml:space="preserve">
+    <value>Ajoute l’objet à l’échange</value>
+  </data>
+  <data name="EnableFcHelpers" xml:space="preserve">
+    <value>Activer les outils du coffre de compagnie</value>
+  </data>
+  <data name="EnableFcHelpersHelp" xml:space="preserve">
+    <value>Un transfert rapide sur un objet de l’inventaire, de l’Arsenal ou de cristaux le dépose dans l’onglet ouvert du coffre. Sur un objet du coffre, il le retire.</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Activé</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Désactivé, tous les raccourcis QuickTransfer sont ignorés.</value>
+  </data>
+  <data name="FcChest" xml:space="preserve">
+    <value>Coffre de compagnie</value>
+  </data>
+  <data name="FcTidy" xml:space="preserve">
+    <value>Coffre de compagnie : ranger l’onglet actuel</value>
+  </data>
+  <data name="FcTidyHelp" xml:space="preserve">
+    <value>Le coffre de compagnie n’a pas sa propre action Trier. Cette option regroupe les piles partielles, comble les espaces et trie l’onglet actuel, un déplacement à la fois.</value>
+  </data>
+  <data name="FillQuantity" xml:space="preserve">
+    <value>Remplir les quantités à ma place</value>
+  </data>
+  <data name="FillQuantityHelp" xml:space="preserve">
+    <value>Saisit et confirme la quantité pour les déplacements vers le coffre de compagnie et les séparations de piles. Les quantités d’échange sont toujours saisies.</value>
+  </data>
+  <data name="KofiTooltip" xml:space="preserve">
+    <value>Ko-fi (ranger, ça donne soif)</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="LeaveRetainerMarketAlone" xml:space="preserve">
+    <value>Laisser tranquille la liste du marché du servant</value>
+  </data>
+  <data name="LeaveRetainerMarketAloneHelp" xml:space="preserve">
+    <value>Quand vous mettez des objets en vente sur le marché, le clic droit sert à les mettre en vente. Transfert rapide ne s’en mêle pas.</value>
+  </data>
+  <data name="MiddleButton" xml:space="preserve">
+    <value>Bouton du milieu</value>
+  </data>
+  <data name="ModifierConflict" xml:space="preserve">
+    <value>{0} et {1} utilisent tous deux {2}.</value>
+  </data>
+  <data name="ModifierLatch" xml:space="preserve">
+    <value>Maintien de modificateur</value>
+  </data>
+  <data name="ModifierLatchHelp" xml:space="preserve">
+    <value>Une brève pression sur la touche reste active pendant ce délai après son relâchement. Inutile de la maintenir pendant le clic.</value>
+  </data>
+  <data name="Mouse4" xml:space="preserve">
+    <value>Bouton de souris 4</value>
+  </data>
+  <data name="Mouse5" xml:space="preserve">
+    <value>Bouton de souris 5</value>
+  </data>
+  <data name="PlusRightClick" xml:space="preserve">
+    <value>+ clic droit</value>
+  </data>
+  <data name="QuickTransfer" xml:space="preserve">
+    <value>Transfert rapide</value>
+  </data>
+  <data name="QuickTransferIntro" xml:space="preserve">
+    <value>Déplace l’objet à l’endroit approprié. La première fenêtre ouverte dans cette liste est prioritaire :</value>
+  </data>
+  <data name="ResetShortcuts" xml:space="preserve">
+    <value>Rétablir les raccourcis par défaut</value>
+  </data>
+  <data name="ResetShortcutsHelp" xml:space="preserve">
+    <value>Rétablit les touches et boutons de souris par défaut. Les options du coffre de compagnie et du marchand restent inchangées.</value>
+  </data>
+  <data name="RightNow" xml:space="preserve">
+    <value>Actuellement : {0}</value>
+  </data>
+  <data name="SellToVendors" xml:space="preserve">
+    <value>Vendre aux marchands</value>
+  </data>
+  <data name="SetDalamudLanguageTo" xml:space="preserve">
+    <value>Réglez la langue de Dalamud sur {0} pour utiliser cette option.</value>
+  </data>
+  <data name="Shortcuts" xml:space="preserve">
+    <value>Raccourcis</value>
+  </data>
+  <data name="SortHelp" xml:space="preserve">
+    <value>Cliquez avec l’un de ces boutons sur une fenêtre d’inventaire, de sacoche chocobo, de servant ou d’Arsenal pour la trier. Les boutons de souris 4 et 5 sont désactivés par défaut : ils servent souvent à Retour / Avancer ou au push-to-talk.</value>
+  </data>
+  <data name="SortUnderCursor" xml:space="preserve">
+    <value>Trier sous le curseur</value>
+  </data>
+  <data name="Split" xml:space="preserve">
+    <value>Diviser</value>
+  </data>
+  <data name="SplitHelp" xml:space="preserve">
+    <value>Sépare une pile en deux moitiés. Sur un objet du coffre de compagnie, en retire la moitié.</value>
+  </data>
+  <data name="SplitStack" xml:space="preserve">
+    <value>Séparer la pile en deux</value>
+  </data>
+  <data name="TableOpen" xml:space="preserve">
+    <value>Fenêtre ouverte</value>
+  </data>
+  <data name="TargetFcChestResult" xml:space="preserve">
+    <value>Dépose dans l’onglet actuel ou retire l’objet</value>
+  </data>
+  <data name="TargetNothing" xml:space="preserve">
+    <value>Rien d’autre</value>
+  </data>
+  <data name="TargetRetainer" xml:space="preserve">
+    <value>Servant</value>
+  </data>
+  <data name="TargetRetainerSaddlebag" xml:space="preserve">
+    <value>Servant + sacoche chocobo</value>
+  </data>
+  <data name="TargetSaddlebag" xml:space="preserve">
+    <value>Sacoche chocobo</value>
+  </data>
+  <data name="TargetTrade" xml:space="preserve">
+    <value>Fenêtre d’échange</value>
+  </data>
+  <data name="TargetVendor" xml:space="preserve">
+    <value>Marchand</value>
+  </data>
+  <data name="TargetVendorResult" xml:space="preserve">
+    <value>Vend l’objet</value>
+  </data>
+  <data name="TransferCooldown" xml:space="preserve">
+    <value>Délai entre transferts</value>
+  </data>
+  <data name="TransferCooldownHelp" xml:space="preserve">
+    <value>Délai minimal entre deux actions au clic droit. Augmentez-le si des déplacements sont ignorés.</value>
+  </data>
+</root>

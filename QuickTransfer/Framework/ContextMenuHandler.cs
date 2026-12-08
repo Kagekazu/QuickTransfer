@@ -205,25 +205,25 @@ internal static unsafe class ContextMenuHandler
     {
         if (configuration.YieldQuickTransferOnRetainerSellList && open.RetainerSellList)
         {
-            return "Paused while the retainer market list is open";
+            return QuickTransferStrings.DescribePaused;
         }
 
         return GetActionPreference(ModifierMode.Shift, configuration, open)[0] switch
         {
-            AutoContextAction.Sell => "Sells the item to the vendor",
-            AutoContextAction.Trade => "Adds the item to the trade",
-            AutoContextAction.RemoveFromCompanyChest => "Between inventory and the FC chest (current tab)",
-            AutoContextAction.AddAllToSaddlebag => "Inventory and retainer items to the saddlebag, saddlebag items to the retainer",
-            AutoContextAction.RetrieveFromRetainer => "Between inventory and retainer",
-            AutoContextAction.RemoveAllFromSaddlebag => "Between inventory and saddlebag",
-            var _ => "Between inventory and Armoury Chest"
+            AutoContextAction.Sell => QuickTransferStrings.DescribeSell,
+            AutoContextAction.Trade => QuickTransferStrings.DescribeTrade,
+            AutoContextAction.RemoveFromCompanyChest => QuickTransferStrings.DescribeFcChest,
+            AutoContextAction.AddAllToSaddlebag => QuickTransferStrings.DescribeRetainerSaddlebag,
+            AutoContextAction.RetrieveFromRetainer => QuickTransferStrings.DescribeRetainer,
+            AutoContextAction.RemoveAllFromSaddlebag => QuickTransferStrings.DescribeSaddlebag,
+            var _ => QuickTransferStrings.DescribeArmouryChest
         };
     }
 
     public static string DescribeArmoury(OpenWindows open)
         => IsArmouryShortcutActive(open)
-            ? "Between inventory and Armoury Chest"
-            : "Off until a saddlebag, retainer or FC chest is open";
+            ? QuickTransferStrings.DescribeArmouryChest
+            : QuickTransferStrings.DescribeArmouryOff;
 
     public static bool TrySelectSortAndClose(AgentInventoryContext* agent, AtkUnitBase* contextMenuAddon, out AutoContextAction chosen)
     {

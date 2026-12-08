@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Advanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="ArmouryActions" xml:space="preserve">
+    <value>Armoury actions</value>
+  </data>
+  <data name="ArmouryHelp" xml:space="preserve">
+    <value>Moves gear between your inventory and the Armoury Chest while a saddlebag, retainer or FC chest is open. With nothing else open, Quick transfer already does this.</value>
+  </data>
+  <data name="ArmouryInOut" xml:space="preserve">
+    <value>Armoury in / out</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="CommandHelp" xml:space="preserve">
+    <value>Open QuickTransfer settings</value>
+  </data>
+  <data name="ConflictPriority" xml:space="preserve">
+    <value>Split wins, then Armoury, then Quick transfer.</value>
+  </data>
+  <data name="DebugLog" xml:space="preserve">
+    <value>Debug log</value>
+  </data>
+  <data name="DebugLogWarning" xml:space="preserve">
+    <value>Writes detailed logs to /xllog. Turn off when done.</value>
+  </data>
+  <data name="DepositEmptyFirst" xml:space="preserve">
+    <value>Deposit into empty slots first</value>
+  </data>
+  <data name="DepositEmptyFirstHelp" xml:space="preserve">
+    <value>Uses an empty slot before topping up a partial stack. Tidy the tab later to merge stacks.</value>
+  </data>
+  <data name="DescribeArmouryChest" xml:space="preserve">
+    <value>Between inventory and Armoury Chest</value>
+  </data>
+  <data name="DescribeArmouryOff" xml:space="preserve">
+    <value>Off until a saddlebag, retainer or FC chest is open</value>
+  </data>
+  <data name="DescribeFcChest" xml:space="preserve">
+    <value>Between inventory and the FC chest (current tab)</value>
+  </data>
+  <data name="DescribePaused" xml:space="preserve">
+    <value>Paused while the retainer market list is open</value>
+  </data>
+  <data name="DescribeRetainer" xml:space="preserve">
+    <value>Between inventory and retainer</value>
+  </data>
+  <data name="DescribeRetainerSaddlebag" xml:space="preserve">
+    <value>Inventory and retainer items to the saddlebag, saddlebag items to the retainer</value>
+  </data>
+  <data name="DescribeSaddlebag" xml:space="preserve">
+    <value>Between inventory and saddlebag</value>
+  </data>
+  <data name="DescribeSell" xml:space="preserve">
+    <value>Sells the item to the vendor</value>
+  </data>
+  <data name="DescribeTrade" xml:space="preserve">
+    <value>Adds the item to the trade</value>
+  </data>
+  <data name="EnableFcHelpers" xml:space="preserve">
+    <value>Enable FC chest helpers</value>
+  </data>
+  <data name="EnableFcHelpersHelp" xml:space="preserve">
+    <value>Quick transfer on an inventory, armoury or crystal item deposits it to the chest tab you have open. On a chest item, it takes it out.</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>When off, every QuickTransfer shortcut is ignored.</value>
+  </data>
+  <data name="FcChest" xml:space="preserve">
+    <value>FC chest</value>
+  </data>
+  <data name="FcTidy" xml:space="preserve">
+    <value>FC chest: tidy the current tab</value>
+  </data>
+  <data name="FcTidyHelp" xml:space="preserve">
+    <value>The FC chest has no Sort of its own. This stacks partial stacks, closes gaps and sorts the tab you are on, one move at a time.</value>
+  </data>
+  <data name="FillQuantity" xml:space="preserve">
+    <value>Fill in quantity prompts for me</value>
+  </data>
+  <data name="FillQuantityHelp" xml:space="preserve">
+    <value>Fills in and confirms the "How many?" box for FC chest moves and stack splits. Trade amounts are always filled in.</value>
+  </data>
+  <data name="KofiTooltip" xml:space="preserve">
+    <value>Ko-fi (because sorting is thirsty work)</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LeaveRetainerMarketAlone" xml:space="preserve">
+    <value>Leave the retainer market list alone</value>
+  </data>
+  <data name="LeaveRetainerMarketAloneHelp" xml:space="preserve">
+    <value>While you are listing items on the market board, right-clicks are for listing, so Quick transfer stays out of the way.</value>
+  </data>
+  <data name="MiddleButton" xml:space="preserve">
+    <value>Middle</value>
+  </data>
+  <data name="ModifierConflict" xml:space="preserve">
+    <value>{0} and {1} both use {2}.</value>
+  </data>
+  <data name="ModifierLatch" xml:space="preserve">
+    <value>Modifier latch</value>
+  </data>
+  <data name="ModifierLatchHelp" xml:space="preserve">
+    <value>A quick tap of the key still counts for this long after you let go, so you don't have to hold it while clicking.</value>
+  </data>
+  <data name="Mouse4" xml:space="preserve">
+    <value>Mouse 4</value>
+  </data>
+  <data name="Mouse5" xml:space="preserve">
+    <value>Mouse 5</value>
+  </data>
+  <data name="PlusRightClick" xml:space="preserve">
+    <value>+ right-click</value>
+  </data>
+  <data name="QuickTransfer" xml:space="preserve">
+    <value>Quick transfer</value>
+  </data>
+  <data name="QuickTransferIntro" xml:space="preserve">
+    <value>Moves the item where it belongs. The first window in this list that is open wins:</value>
+  </data>
+  <data name="ResetShortcuts" xml:space="preserve">
+    <value>Reset shortcuts to defaults</value>
+  </data>
+  <data name="ResetShortcutsHelp" xml:space="preserve">
+    <value>Resets the shortcut keys and mouse buttons. FC chest and vendor options stay as they are.</value>
+  </data>
+  <data name="RightNow" xml:space="preserve">
+    <value>Right now: {0}</value>
+  </data>
+  <data name="SellToVendors" xml:space="preserve">
+    <value>Sell to vendors</value>
+  </data>
+  <data name="SetDalamudLanguageTo" xml:space="preserve">
+    <value>Set Dalamud's own language to {0} to use this.</value>
+  </data>
+  <data name="Shortcuts" xml:space="preserve">
+    <value>Shortcuts</value>
+  </data>
+  <data name="SortHelp" xml:space="preserve">
+    <value>Click with one of these buttons over an inventory, saddlebag, retainer or armoury window to sort it. Mouse 4 / 5 are off by default because they are often Back / Forward or push-to-talk.</value>
+  </data>
+  <data name="SortUnderCursor" xml:space="preserve">
+    <value>Sort under cursor</value>
+  </data>
+  <data name="Split" xml:space="preserve">
+    <value>Split</value>
+  </data>
+  <data name="SplitHelp" xml:space="preserve">
+    <value>Splits a stack into two halves. On an FC chest item, takes half of it out.</value>
+  </data>
+  <data name="SplitStack" xml:space="preserve">
+    <value>Split stack in half</value>
+  </data>
+  <data name="TableOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="TargetFcChestResult" xml:space="preserve">
+    <value>Deposits to the current tab, or takes the item out</value>
+  </data>
+  <data name="TargetNothing" xml:space="preserve">
+    <value>Nothing else</value>
+  </data>
+  <data name="TargetRetainer" xml:space="preserve">
+    <value>Retainer</value>
+  </data>
+  <data name="TargetRetainerSaddlebag" xml:space="preserve">
+    <value>Retainer + saddlebag</value>
+  </data>
+  <data name="TargetSaddlebag" xml:space="preserve">
+    <value>Saddlebag</value>
+  </data>
+  <data name="TargetTrade" xml:space="preserve">
+    <value>Trade window</value>
+  </data>
+  <data name="TargetVendor" xml:space="preserve">
+    <value>Vendor</value>
+  </data>
+  <data name="TargetVendorResult" xml:space="preserve">
+    <value>Sells the item</value>
+  </data>
+  <data name="TransferCooldown" xml:space="preserve">
+    <value>Transfer cooldown</value>
+  </data>
+  <data name="TransferCooldownHelp" xml:space="preserve">
+    <value>Shortest time between two right-click actions. Raise it if moves get skipped.</value>
+  </data>
+</root>

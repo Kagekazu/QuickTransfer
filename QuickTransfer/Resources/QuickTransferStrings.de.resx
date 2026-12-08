@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Advanced" xml:space="preserve">
+    <value>Erweitert</value>
+  </data>
+  <data name="ArmouryActions" xml:space="preserve">
+    <value>Arsenal-Aktionen</value>
+  </data>
+  <data name="ArmouryHelp" xml:space="preserve">
+    <value>Verschiebt Ausrüstung zwischen Inventar und Arsenal, solange eine Satteltasche, ein Gehilfe oder eine Gesellschaftstruhe geöffnet ist. Wenn nichts anderes geöffnet ist, erledigt Schnelltransfer das bereits.</value>
+  </data>
+  <data name="ArmouryInOut" xml:space="preserve">
+    <value>Arsenal rein / raus</value>
+  </data>
+  <data name="Automatic" xml:space="preserve">
+    <value>Automatisch</value>
+  </data>
+  <data name="CommandHelp" xml:space="preserve">
+    <value>QuickTransfer-Einstellungen öffnen</value>
+  </data>
+  <data name="ConflictPriority" xml:space="preserve">
+    <value>Teilen hat Vorrang, dann Arsenal, dann Schnelltransfer.</value>
+  </data>
+  <data name="DebugLog" xml:space="preserve">
+    <value>Debug-Protokoll</value>
+  </data>
+  <data name="DebugLogWarning" xml:space="preserve">
+    <value>Schreibt ausführliche Protokolle nach /xllog. Danach wieder ausschalten.</value>
+  </data>
+  <data name="DepositEmptyFirst" xml:space="preserve">
+    <value>Zuerst in leere Felder ablegen</value>
+  </data>
+  <data name="DepositEmptyFirstHelp" xml:space="preserve">
+    <value>Nutzt ein leeres Feld, bevor ein angefangener Stapel aufgefüllt wird. Ordne den Reiter später, um Stapel zusammenzuführen.</value>
+  </data>
+  <data name="DescribeArmouryChest" xml:space="preserve">
+    <value>Zwischen Inventar und Arsenal</value>
+  </data>
+  <data name="DescribeArmouryOff" xml:space="preserve">
+    <value>Aus, bis eine Satteltasche, ein Gehilfe oder eine Gesellschaftstruhe geöffnet ist</value>
+  </data>
+  <data name="DescribeFcChest" xml:space="preserve">
+    <value>Zwischen Inventar und Gesellschaftstruhe (aktueller Reiter)</value>
+  </data>
+  <data name="DescribePaused" xml:space="preserve">
+    <value>Pausiert, solange die Markt-Angebotsliste des Gehilfen geöffnet ist</value>
+  </data>
+  <data name="DescribeRetainer" xml:space="preserve">
+    <value>Zwischen Inventar und Gehilfe</value>
+  </data>
+  <data name="DescribeRetainerSaddlebag" xml:space="preserve">
+    <value>Inventar- und Gehilfen-Gegenstände in die Satteltasche, Satteltaschen-Gegenstände zum Gehilfen</value>
+  </data>
+  <data name="DescribeSaddlebag" xml:space="preserve">
+    <value>Zwischen Inventar und Satteltasche</value>
+  </data>
+  <data name="DescribeSell" xml:space="preserve">
+    <value>Verkauft den Gegenstand an den Händler</value>
+  </data>
+  <data name="DescribeTrade" xml:space="preserve">
+    <value>Fügt den Gegenstand zum Handel hinzu</value>
+  </data>
+  <data name="EnableFcHelpers" xml:space="preserve">
+    <value>Hilfen für Gesellschaftstruhe aktivieren</value>
+  </data>
+  <data name="EnableFcHelpersHelp" xml:space="preserve">
+    <value>Schnelltransfer auf einem Gegenstand aus Inventar, Arsenal oder Kristallen legt ihn im geöffneten Truhenreiter ab. Ein Gegenstand aus der Truhe wird herausgenommen.</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Aktiviert</value>
+  </data>
+  <data name="EnabledHelp" xml:space="preserve">
+    <value>Wenn deaktiviert, werden alle QuickTransfer-Kürzel ignoriert.</value>
+  </data>
+  <data name="FcChest" xml:space="preserve">
+    <value>Gesellschaftstruhe</value>
+  </data>
+  <data name="FcTidy" xml:space="preserve">
+    <value>Gesellschaftstruhe: aktuellen Reiter ordnen</value>
+  </data>
+  <data name="FcTidyHelp" xml:space="preserve">
+    <value>Die Gesellschaftstruhe hat keine eigene Sortieren-Funktion. Stapelt Teilstapel zusammen, schließt Lücken und ordnet den aktuellen Reiter, einen Zug nach dem anderen.</value>
+  </data>
+  <data name="FillQuantity" xml:space="preserve">
+    <value>Mengenangaben für mich ausfüllen</value>
+  </data>
+  <data name="FillQuantityHelp" xml:space="preserve">
+    <value>Füllt das Feld „Wie viele?“ bei Truhenbewegungen und Stapelteilungen aus und bestätigt es. Handelsmengen werden immer ausgefüllt.</value>
+  </data>
+  <data name="KofiTooltip" xml:space="preserve">
+    <value>Ko-fi (Sortieren macht durstig)</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Sprache</value>
+  </data>
+  <data name="LeaveRetainerMarketAlone" xml:space="preserve">
+    <value>Marktliste des Gehilfen in Ruhe lassen</value>
+  </data>
+  <data name="LeaveRetainerMarketAloneHelp" xml:space="preserve">
+    <value>Während du Gegenstände auf dem Markt anbietest, sind Rechtsklicks fürs Einstellen da. Schnelltransfer hält sich dann zurück.</value>
+  </data>
+  <data name="MiddleButton" xml:space="preserve">
+    <value>Mittlere Taste</value>
+  </data>
+  <data name="ModifierConflict" xml:space="preserve">
+    <value>{0} und {1} verwenden beide {2}.</value>
+  </data>
+  <data name="ModifierLatch" xml:space="preserve">
+    <value>Tasten-Nachlauf</value>
+  </data>
+  <data name="ModifierLatchHelp" xml:space="preserve">
+    <value>Ein kurzer Tastendruck zählt noch eine Weile, nachdem du losgelassen hast. So musst du die Taste beim Klicken nicht halten.</value>
+  </data>
+  <data name="Mouse4" xml:space="preserve">
+    <value>Maustaste 4</value>
+  </data>
+  <data name="Mouse5" xml:space="preserve">
+    <value>Maustaste 5</value>
+  </data>
+  <data name="PlusRightClick" xml:space="preserve">
+    <value>+ Rechtsklick</value>
+  </data>
+  <data name="QuickTransfer" xml:space="preserve">
+    <value>Schnelltransfer</value>
+  </data>
+  <data name="QuickTransferIntro" xml:space="preserve">
+    <value>Verschiebt den Gegenstand an den passenden Ort. Das erste geöffnete Fenster in dieser Liste hat Vorrang:</value>
+  </data>
+  <data name="ResetShortcuts" xml:space="preserve">
+    <value>Kürzel auf Standard zurücksetzen</value>
+  </data>
+  <data name="ResetShortcutsHelp" xml:space="preserve">
+    <value>Setzt Kürzeltasten und Maustasten zurück. Optionen für Gesellschaftstruhe und Händler bleiben erhalten.</value>
+  </data>
+  <data name="RightNow" xml:space="preserve">
+    <value>Aktuell: {0}</value>
+  </data>
+  <data name="SellToVendors" xml:space="preserve">
+    <value>An Händler verkaufen</value>
+  </data>
+  <data name="SetDalamudLanguageTo" xml:space="preserve">
+    <value>Stelle Dalamuds Sprache auf {0}, um dies zu verwenden.</value>
+  </data>
+  <data name="Shortcuts" xml:space="preserve">
+    <value>Kürzel</value>
+  </data>
+  <data name="SortHelp" xml:space="preserve">
+    <value>Klicke mit einer dieser Tasten über einem Inventar-, Satteltaschen-, Gehilfen- oder Arsenal-Fenster, um es zu sortieren. Maustaste 4 / 5 sind standardmäßig aus, da sie oft Zurück / Vorwärts oder Push-to-talk sind.</value>
+  </data>
+  <data name="SortUnderCursor" xml:space="preserve">
+    <value>Unter dem Mauszeiger sortieren</value>
+  </data>
+  <data name="Split" xml:space="preserve">
+    <value>Teilen</value>
+  </data>
+  <data name="SplitHelp" xml:space="preserve">
+    <value>Teilt einen Stapel in zwei Hälften. Bei einem Gegenstand in der Gesellschaftstruhe wird die Hälfte herausgenommen.</value>
+  </data>
+  <data name="SplitStack" xml:space="preserve">
+    <value>Stapel halbieren</value>
+  </data>
+  <data name="TableOpen" xml:space="preserve">
+    <value>Geöffnetes Fenster</value>
+  </data>
+  <data name="TargetFcChestResult" xml:space="preserve">
+    <value>Legt es im aktuellen Reiter ab oder nimmt den Gegenstand heraus</value>
+  </data>
+  <data name="TargetNothing" xml:space="preserve">
+    <value>Nichts anderes</value>
+  </data>
+  <data name="TargetRetainer" xml:space="preserve">
+    <value>Gehilfe</value>
+  </data>
+  <data name="TargetRetainerSaddlebag" xml:space="preserve">
+    <value>Gehilfe + Satteltasche</value>
+  </data>
+  <data name="TargetSaddlebag" xml:space="preserve">
+    <value>Satteltasche</value>
+  </data>
+  <data name="TargetTrade" xml:space="preserve">
+    <value>Handelsfenster</value>
+  </data>
+  <data name="TargetVendor" xml:space="preserve">
+    <value>Händler</value>
+  </data>
+  <data name="TargetVendorResult" xml:space="preserve">
+    <value>Verkauft den Gegenstand</value>
+  </data>
+  <data name="TransferCooldown" xml:space="preserve">
+    <value>Transferabklingzeit</value>
+  </data>
+  <data name="TransferCooldownHelp" xml:space="preserve">
+    <value>Kürzeste Zeit zwischen zwei Rechtsklick-Aktionen. Erhöhe sie, wenn Bewegungen übersprungen werden.</value>
+  </data>
+</root>
