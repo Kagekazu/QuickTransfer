@@ -134,6 +134,9 @@
   <data name="Language" xml:space="preserve">
     <value>言語</value>
   </data>
+  <data name="LanguageHelp" xml:space="preserve">
+    <value>自動はDalamudの言語を使います。韓国語と中国語は、Dalamud自体をその言語に設定するとこのリストに表示されます。</value>
+  </data>
   <data name="LeaveRetainerMarketAlone" xml:space="preserve">
     <value>リテイナーのマーケット出品中は動作しない</value>
   </data>
@@ -178,9 +181,6 @@
   </data>
   <data name="SellToVendors" xml:space="preserve">
     <value>ショップに売却する</value>
-  </data>
-  <data name="SetDalamudLanguageTo" xml:space="preserve">
-    <value>使用するには、Dalamud自体の言語を{0}に設定してください。</value>
   </data>
   <data name="Shortcuts" xml:space="preserve">
     <value>ショートカット</value>

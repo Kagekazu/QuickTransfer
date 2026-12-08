@@ -67,6 +67,7 @@ public class PluginUI : Window
         ImGui.TextUnformatted(QuickTransferStrings.Language);
         ImGui.SameLine(controlColumn);
         DrawLanguageCombo();
+        ImGuiComponents.HelpMarker(QuickTransferStrings.LanguageHelp);
 
         if (ModifierBindings.HasModifierConflict(config, out var conflict))
         {
@@ -273,15 +274,14 @@ public class PluginUI : Window
         foreach (var language in languages)
         {
             // Dalamud only loads Korean / Chinese glyphs when Dalamud itself uses that language; without them the window is boxes.
-            var drawable = CanDrawLanguage(language.Code, language.Name);
-            if (ImGui.Selectable(LanguageLabel(language), language.Code == config.Language, drawable ? ImGuiSelectableFlags.None : ImGuiSelectableFlags.Disabled))
+            if (!CanDrawLanguage(language.Code, language.Name))
             {
-                SetLanguage(language.Code);
+                continue;
             }
 
-            if (!drawable && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
+            if (ImGui.Selectable(language.Name, language.Code == config.Language))
             {
-                ImGui.SetTooltip(string.Format(QuickTransferStrings.Culture, QuickTransferStrings.SetDalamudLanguageTo, language.EnglishName));
+                SetLanguage(language.Code);
             }
         }
     }

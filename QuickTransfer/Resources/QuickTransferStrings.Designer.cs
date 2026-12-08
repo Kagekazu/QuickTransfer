@@ -231,6 +231,12 @@ namespace QuickTransfer.Resources {
             }
         }
 
+        internal static string LanguageHelp {
+            get {
+                return ResourceManager.GetString("LanguageHelp", resourceCulture);
+            }
+        }
+
         internal static string LeaveRetainerMarketAlone {
             get {
                 return ResourceManager.GetString("LeaveRetainerMarketAlone", resourceCulture);
@@ -318,12 +324,6 @@ namespace QuickTransfer.Resources {
         internal static string SellToVendors {
             get {
                 return ResourceManager.GetString("SellToVendors", resourceCulture);
-            }
-        }
-
-        internal static string SetDalamudLanguageTo {
-            get {
-                return ResourceManager.GetString("SetDalamudLanguageTo", resourceCulture);
             }
         }
 

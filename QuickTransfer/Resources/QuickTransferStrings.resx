@@ -134,6 +134,9 @@
   <data name="Language" xml:space="preserve">
     <value>Language</value>
   </data>
+  <data name="LanguageHelp" xml:space="preserve">
+    <value>Automatic uses Dalamud's language. Korean and Chinese appear in this list when Dalamud itself is set to them.</value>
+  </data>
   <data name="LeaveRetainerMarketAlone" xml:space="preserve">
     <value>Leave the retainer market list alone</value>
   </data>
@@ -178,9 +181,6 @@
   </data>
   <data name="SellToVendors" xml:space="preserve">
     <value>Sell to vendors</value>
-  </data>
-  <data name="SetDalamudLanguageTo" xml:space="preserve">
-    <value>Set Dalamud's own language to {0} to use this.</value>
   </data>
   <data name="Shortcuts" xml:space="preserve">
     <value>Shortcuts</value>

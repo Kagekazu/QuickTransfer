@@ -134,6 +134,9 @@
   <data name="Language" xml:space="preserve">
     <value>語言</value>
   </data>
+  <data name="LanguageHelp" xml:space="preserve">
+    <value>自動會使用 Dalamud 的語言。將 Dalamud 本身設為韓文或中文後，這些語言才會出現在清單中。</value>
+  </data>
   <data name="LeaveRetainerMarketAlone" xml:space="preserve">
     <value>不要干擾僱員市場清單</value>
   </data>
@@ -178,9 +181,6 @@
   </data>
   <data name="SellToVendors" xml:space="preserve">
     <value>出售給商店</value>
-  </data>
-  <data name="SetDalamudLanguageTo" xml:space="preserve">
-    <value>將 Dalamud 的語言設為 {0} 才能使用此功能。</value>
   </data>
   <data name="Shortcuts" xml:space="preserve">
     <value>快捷鍵</value>

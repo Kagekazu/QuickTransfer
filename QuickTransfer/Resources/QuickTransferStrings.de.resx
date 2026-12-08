@@ -134,6 +134,9 @@
   <data name="Language" xml:space="preserve">
     <value>Sprache</value>
   </data>
+  <data name="LanguageHelp" xml:space="preserve">
+    <value>Automatisch nutzt die Sprache von Dalamud. Koreanisch und Chinesisch erscheinen in dieser Liste, wenn Dalamud selbst darauf eingestellt ist.</value>
+  </data>
   <data name="LeaveRetainerMarketAlone" xml:space="preserve">
     <value>Marktliste des Gehilfen in Ruhe lassen</value>
   </data>
@@ -178,9 +181,6 @@
   </data>
   <data name="SellToVendors" xml:space="preserve">
     <value>An Händler verkaufen</value>
-  </data>
-  <data name="SetDalamudLanguageTo" xml:space="preserve">
-    <value>Stelle Dalamuds Sprache auf {0}, um dies zu verwenden.</value>
   </data>
   <data name="Shortcuts" xml:space="preserve">
     <value>Kürzel</value>
