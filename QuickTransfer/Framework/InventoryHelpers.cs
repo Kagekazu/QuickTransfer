@@ -272,7 +272,6 @@ internal static unsafe class InventoryHelpers
         return itemId != 0;
     }
 
-    // Returns null when the container is missing or not loaded yet.
     public static InventoryContainer* GetLoadedContainer(InventoryType type)
     {
         try

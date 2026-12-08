@@ -30,7 +30,6 @@ internal static class CompanyChestPlanner
         _ => value
     };
 
-    // A non-full stack and a later stack of the same item and HQ flag to merge into it.
     public static ChestMove? FindMergeMove(IReadOnlyList<ChestSlot[]> pages, Func<uint, uint> stackSize)
     {
         for (var dp = 0; dp < pages.Count; dp++)
@@ -66,7 +65,6 @@ internal static class CompanyChestPlanner
         return null;
     }
 
-    // The first empty slot and the next occupied slot after it.
     public static ChestMove? FindCompactionMove(IReadOnlyList<ChestSlot[]> pages)
     {
         for (var dp = 0; dp < pages.Count; dp++)
@@ -96,7 +94,6 @@ internal static class CompanyChestPlanner
         return null;
     }
 
-    // One selection-sort step on a single page: move the smallest later key into the first out-of-order slot.
     public static (int Src, int Dst)? FindSortMove(ChestSortKey[] keys, bool[] empty)
     {
         var size = keys.Length;
@@ -149,7 +146,6 @@ internal static class CompanyChestPlanner
         return null;
     }
 
-    // The matching stack with the most free space.
     public static (int Page, int Slot)? FindBestStackSlot(IReadOnlyList<ChestSlot[]> pages, uint itemId, bool isHq, uint maxStack)
     {
         if (itemId == 0 || maxStack <= 1)

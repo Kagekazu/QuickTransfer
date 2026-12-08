@@ -26,7 +26,6 @@ internal static unsafe class AtkValueHelpers
         }
     }
 
-    // Returns an empty string for non-string values.
     public static string ReadStringOrEmpty(AtkValue* v)
         => v != null && IsString(v->Type) ? ReadAtkValueString(*v) : string.Empty;
 

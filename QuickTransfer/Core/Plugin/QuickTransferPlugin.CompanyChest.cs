@@ -49,7 +49,6 @@ public sealed unsafe partial class QuickTransferPlugin
         }
     }
 
-    // Busy/rollback responses back off exponentially: 5s, 10s, 20s, 40s, capped at 60s.
     private long RegisterCompanyChestBusyHit(long now)
     {
         companyChestBusyHits = Math.Min(companyChestBusyHits + 1, 10);
@@ -112,7 +111,6 @@ public sealed unsafe partial class QuickTransferPlugin
                 companyChestOrganize.WaitStuckCount = 0;
             }
 
-            // Deposits are user-initiated; stop outright rather than retrying later.
             companyChestDeposit.Active = false;
             companyChestDeposits.Clear();
             ClearPendingNumeric();
@@ -209,7 +207,6 @@ public sealed unsafe partial class QuickTransferPlugin
             return;
         }
 
-        // Stop if the slot emptied or now holds a different item (the user moved or split it).
         if (!InventoryHelpers.TryGetItemInfo(companyChestDeposit.SourceType, (int)companyChestDeposit.SourceSlot, out var itemId, out var isHq, out var qty) ||
             qty == 0 ||
             itemId != companyChestDeposit.ItemId ||
@@ -276,7 +273,6 @@ public sealed unsafe partial class QuickTransferPlugin
             }
             else
             {
-                // Same tab: keep progress, just extend the deadline.
                 companyChestOrganize.ExpiresAtMs = Math.Max(companyChestOrganize.ExpiresAtMs, now + 20000);
                 DebugLog("(MMB) Company Chest organize already running; ignoring restart.");
 
@@ -298,7 +294,6 @@ public sealed unsafe partial class QuickTransferPlugin
         DebugLog($"(MMB) Company Chest organize started (selectedPage={selectedPage}).");
     }
 
-    // Slows down automatically once the server starts rejecting actions.
     private OrganizeTimings GetOrganizeTimings() => Math.Clamp(companyChestBusyHits, 0, 2) switch
     {
         0 => new(750, 300, 1300, 650, 350, 1500, 3200),
@@ -306,8 +301,6 @@ public sealed unsafe partial class QuickTransferPlugin
         var _ => new(1300, 650, 2500, 1200, 750, 3000, 6000)
     };
 
-    // Organize runs as a state machine, one move per step: stack partial stacks, compact into the
-    // leading slots, then selection-sort. Each move waits until the inventory reflects it.
     private void ProcessCompanyChestOrganize(long now)
     {
         void LogSkip(string reason)
@@ -441,7 +434,6 @@ public sealed unsafe partial class QuickTransferPlugin
         return true;
     }
 
-    // Returns true once the previous move has applied and stabilized (or waiting gave up), false to keep waiting.
     private bool CheckOrganizeMoveApplied(long now, Action<string> logSkip)
     {
         try

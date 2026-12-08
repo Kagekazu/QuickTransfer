@@ -2,13 +2,8 @@ using System.Numerics;
 
 namespace QuickTransfer;
 
-/// <summary>
-/// Window theme sampled from images/icon.png: deep navy background, gold ring and arrows,
-/// bright gold from the crystals for highlights, and ivory for text.
-/// </summary>
 internal static class QuickTransferTheme
 {
-    // Icon palette.
     public static readonly Vector4 Navy = Rgb(0x0F, 0x18, 0x27);
     public static readonly Vector4 NavyRaised = Rgb(0x18, 0x24, 0x3A);
     public static readonly Vector4 Gold = Rgb(0xD0, 0x9E, 0x43);
@@ -17,12 +12,10 @@ internal static class QuickTransferTheme
     public static readonly Vector4 Ivory = Rgb(0xF5, 0xF3, 0xF0);
     public static readonly Vector4 Slate = Rgb(0x8E, 0x97, 0xA8);
 
-    // Buttons, inputs, sliders and checkboxes: a step lighter than the window so they stand out.
     public static readonly Vector4 Control = Rgb(0x2B, 0x3D, 0x5E);
     public static readonly Vector4 ControlHover = Rgb(0x36, 0x4C, 0x73);
     public static readonly Vector4 ControlActive = Rgb(0x41, 0x5A, 0x86);
 
-    // Section headings and the bindings column in the Controls table.
     public static readonly Vector4 Heading = new(0.85f, 0.72f, 0.35f, 1f);
 
     private static readonly (ImGuiCol Col, Vector4 Color)[] Colors =
@@ -57,7 +50,6 @@ internal static class QuickTransferTheme
         (ImGuiCol.ButtonHovered, ControlHover),
         (ImGuiCol.ButtonActive, WithAlpha(GoldDark, 0.90f)),
 
-        // Collapsing headers, tree nodes, selectables, and the active page button.
         (ImGuiCol.Header, WithAlpha(GoldDark, 0.35f)),
         (ImGuiCol.HeaderHovered, WithAlpha(Gold, 0.40f)),
         (ImGuiCol.HeaderActive, WithAlpha(GoldDark, 0.90f)),
@@ -94,7 +86,6 @@ internal static class QuickTransferTheme
 
     private const int PushedVars = 6;
 
-    /// <summary>Push the theme. Every call must be matched by <see cref="Pop"/>.</summary>
     public static void Push()
     {
         foreach ((ImGuiCol col, Vector4 color) in Colors)

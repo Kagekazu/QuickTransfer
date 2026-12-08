@@ -71,7 +71,6 @@ public sealed class Configuration : IPluginConfiguration
         _pendingPersist = false;
     }
 
-    // Settings are written when the window closes or the plugin unloads, not on every change.
     public void OnSettingChanged() => _pendingPersist = true;
 
     public void PersistIfDirty()

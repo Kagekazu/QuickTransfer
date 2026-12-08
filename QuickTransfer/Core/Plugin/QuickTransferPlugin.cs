@@ -447,7 +447,6 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         }
     }
 
-    // Returns true when the rest of this frame's processing should be skipped.
     private bool ProcessPendingNumeric(long now)
     {
         var shouldAutoConfirm = pendingNumericKind == PendingNumericKind.Trade ||
