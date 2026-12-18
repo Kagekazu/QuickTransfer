@@ -219,6 +219,12 @@ namespace QuickTransfer.Resources {
             }
         }
 
+        internal static string General {
+            get {
+                return ResourceManager.GetString("General", resourceCulture);
+            }
+        }
+
         internal static string KofiTooltip {
             get {
                 return ResourceManager.GetString("KofiTooltip", resourceCulture);
@@ -363,12 +369,6 @@ namespace QuickTransfer.Resources {
             }
         }
 
-        internal static string TableOpen {
-            get {
-                return ResourceManager.GetString("TableOpen", resourceCulture);
-            }
-        }
-
         internal static string TargetFcChestResult {
             get {
                 return ResourceManager.GetString("TargetFcChestResult", resourceCulture);
@@ -426,6 +426,18 @@ namespace QuickTransfer.Resources {
         internal static string TransferCooldownHelp {
             get {
                 return ResourceManager.GetString("TransferCooldownHelp", resourceCulture);
+            }
+        }
+
+        internal static string UseDalamudTheme {
+            get {
+                return ResourceManager.GetString("UseDalamudTheme", resourceCulture);
+            }
+        }
+
+        internal static string UseDalamudThemeTooltip {
+            get {
+                return ResourceManager.GetString("UseDalamudThemeTooltip", resourceCulture);
             }
         }
     }

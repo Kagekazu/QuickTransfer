@@ -128,8 +128,11 @@
   <data name="FillQuantityHelp" xml:space="preserve">
     <value>カンパニーチェストの移動とスタックの分割で、個数入力欄に自動で入力して確定します。トレードの個数は常に自動で入力されます。</value>
   </data>
+  <data name="General" xml:space="preserve">
+    <value>全般</value>
+  </data>
   <data name="KofiTooltip" xml:space="preserve">
-    <value>Ko-fi（せいとんはのどが渇く）</value>
+    <value>Ko-fi（残念ながら、これには Shift + 右クリックが効きません）</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>言語</value>
@@ -200,9 +203,6 @@
   <data name="SplitStack" xml:space="preserve">
     <value>スタックを半分に分ける</value>
   </data>
-  <data name="TableOpen" xml:space="preserve">
-    <value>開いているウィンドウ</value>
-  </data>
   <data name="TargetFcChestResult" xml:space="preserve">
     <value>表示中のタブに預ける、またはアイテムを取り出す</value>
   </data>
@@ -232,5 +232,11 @@
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>右クリック操作どうしの最短間隔です。移動が抜ける場合は値を上げてください。</value>
+  </data>
+  <data name="UseDalamudTheme" xml:space="preserve">
+    <value>Dalamudのテーマを使う</value>
+  </data>
+  <data name="UseDalamudThemeTooltip" xml:space="preserve">
+    <value>QuickTransferを紺と金ではなく、お使いのDalamudテーマの色で表示します。</value>
   </data>
 </root>

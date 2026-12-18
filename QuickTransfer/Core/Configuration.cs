@@ -37,6 +37,7 @@ public sealed class Configuration : IPluginConfiguration
     public bool MiddleClickUseXButton2 { get; set; } = false;
     public bool YieldQuickTransferOnRetainerSellList { get; set; } = true;
     public string Language { get; set; } = string.Empty;
+    public bool UseDalamudTheme { get; set; }
 
     public int Version { get; set; } = CurrentVersion;
 

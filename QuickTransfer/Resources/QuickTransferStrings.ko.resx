@@ -128,8 +128,11 @@
   <data name="FillQuantityHelp" xml:space="preserve">
     <value>부대 금고 이동과 묶음 나누기에서 "몇 개?" 입력창을 채우고 확인합니다. 거래 수량은 항상 입력합니다.</value>
   </data>
+  <data name="General" xml:space="preserve">
+    <value>일반</value>
+  </data>
   <data name="KofiTooltip" xml:space="preserve">
-    <value>Ko-fi (정리에도 당 보충은 필수니까요)</value>
+    <value>Ko-fi (아쉽게도 여기엔 Shift + 우클릭이 안 통해요)</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>언어</value>
@@ -200,9 +203,6 @@
   <data name="SplitStack" xml:space="preserve">
     <value>묶음을 반으로 나누기</value>
   </data>
-  <data name="TableOpen" xml:space="preserve">
-    <value>열린 창</value>
-  </data>
   <data name="TargetFcChestResult" xml:space="preserve">
     <value>현재 탭에 넣거나 아이템 꺼내기</value>
   </data>
@@ -232,5 +232,11 @@
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>두 번의 우클릭 동작 사이 최소 시간입니다. 이동을 건너뛰면 늘려 보세요.</value>
+  </data>
+  <data name="UseDalamudTheme" xml:space="preserve">
+    <value>Dalamud 테마 사용</value>
+  </data>
+  <data name="UseDalamudThemeTooltip" xml:space="preserve">
+    <value>QuickTransfer를 남색과 금색 대신 사용 중인 Dalamud 테마의 색으로 표시합니다.</value>
   </data>
 </root>

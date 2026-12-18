@@ -128,8 +128,11 @@
   <data name="FillQuantityHelp" xml:space="preserve">
     <value>自动填写并确认部队储物柜转移和拆分堆叠时的“数量？”输入框。交易数量始终会自动填写。</value>
   </data>
+  <data name="General" xml:space="preserve">
+    <value>常规</value>
+  </data>
   <data name="KofiTooltip" xml:space="preserve">
-    <value>Ko-fi（整理物品也挺费水的）</value>
+    <value>Ko-fi（可惜，Shift + 右键对它不管用）</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>语言</value>
@@ -200,9 +203,6 @@
   <data name="SplitStack" xml:space="preserve">
     <value>将堆叠一分为二</value>
   </data>
-  <data name="TableOpen" xml:space="preserve">
-    <value>已打开的窗口</value>
-  </data>
   <data name="TargetFcChestResult" xml:space="preserve">
     <value>存入当前分页，或取出物品</value>
   </data>
@@ -232,5 +232,11 @@
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>两次右键操作之间的最短间隔。如果有物品移动被跳过，请调高此值。</value>
+  </data>
+  <data name="UseDalamudTheme" xml:space="preserve">
+    <value>使用 Dalamud 主题</value>
+  </data>
+  <data name="UseDalamudThemeTooltip" xml:space="preserve">
+    <value>用你自己的 Dalamud 主题颜色显示 QuickTransfer，而不是深蓝配金色。</value>
   </data>
 </root>

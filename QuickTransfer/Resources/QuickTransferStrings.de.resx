@@ -128,8 +128,11 @@
   <data name="FillQuantityHelp" xml:space="preserve">
     <value>Füllt das Feld „Wie viele?“ bei Truhenbewegungen und Stapelteilungen aus und bestätigt es. Handelsmengen werden immer ausgefüllt.</value>
   </data>
+  <data name="General" xml:space="preserve">
+    <value>Allgemein</value>
+  </data>
   <data name="KofiTooltip" xml:space="preserve">
-    <value>Ko-fi (Sortieren macht durstig)</value>
+    <value>Ko-fi (hier hilft Shift + Rechtsklick leider nicht)</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>Sprache</value>
@@ -200,9 +203,6 @@
   <data name="SplitStack" xml:space="preserve">
     <value>Stapel halbieren</value>
   </data>
-  <data name="TableOpen" xml:space="preserve">
-    <value>Geöffnetes Fenster</value>
-  </data>
   <data name="TargetFcChestResult" xml:space="preserve">
     <value>Legt es im aktuellen Reiter ab oder nimmt den Gegenstand heraus</value>
   </data>
@@ -232,5 +232,11 @@
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>Kürzeste Zeit zwischen zwei Rechtsklick-Aktionen. Erhöhe sie, wenn Bewegungen übersprungen werden.</value>
+  </data>
+  <data name="UseDalamudTheme" xml:space="preserve">
+    <value>Dalamud-Design verwenden</value>
+  </data>
+  <data name="UseDalamudThemeTooltip" xml:space="preserve">
+    <value>Zeigt QuickTransfer in den Farben deines eigenen Dalamud-Designs statt in Dunkelblau und Gold.</value>
   </data>
 </root>

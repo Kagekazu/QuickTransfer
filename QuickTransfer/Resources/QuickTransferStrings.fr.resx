@@ -128,8 +128,11 @@
   <data name="FillQuantityHelp" xml:space="preserve">
     <value>Saisit et confirme la quantité pour les déplacements vers le coffre de compagnie et les séparations de piles. Les quantités d’échange sont toujours saisies.</value>
   </data>
+  <data name="General" xml:space="preserve">
+    <value>Général</value>
+  </data>
   <data name="KofiTooltip" xml:space="preserve">
-    <value>Ko-fi (ranger, ça donne soif)</value>
+    <value>Ko-fi (hélas, Shift + clic droit ne marche pas ici)</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>Langue</value>
@@ -200,9 +203,6 @@
   <data name="SplitStack" xml:space="preserve">
     <value>Séparer la pile en deux</value>
   </data>
-  <data name="TableOpen" xml:space="preserve">
-    <value>Fenêtre ouverte</value>
-  </data>
   <data name="TargetFcChestResult" xml:space="preserve">
     <value>Dépose dans l’onglet actuel ou retire l’objet</value>
   </data>
@@ -232,5 +232,11 @@
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>Délai minimal entre deux actions au clic droit. Augmentez-le si des déplacements sont ignorés.</value>
+  </data>
+  <data name="UseDalamudTheme" xml:space="preserve">
+    <value>Utiliser le thème de Dalamud</value>
+  </data>
+  <data name="UseDalamudThemeTooltip" xml:space="preserve">
+    <value>Affiche QuickTransfer avec les couleurs de votre thème Dalamud au lieu du bleu nuit et de l'or.</value>
   </data>
 </root>

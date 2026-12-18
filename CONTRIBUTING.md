@@ -4,7 +4,7 @@ Thank you for your interest in contributing!
 
 ## Getting started
 
-1. Fork the repository and clone your fork.
+1. Fork the repository and clone your fork with `git clone --recurse-submodules` (in an existing clone: `git submodule update --init`).
 2. Install the .NET 10 SDK and a local Dalamud dev environment (XIVLauncher with dev plugin loading enabled).
 3. Open **`QuickTransfer.slnx`** at the repo root in Rider or Visual Studio, then build with **Debug | x64** or **Release | x64**.
 4. Point Dev Plugin Locations at `QuickTransfer\bin\x64\Debug\QuickTransfer.dll` (or Release).

@@ -128,8 +128,11 @@
   <data name="FillQuantityHelp" xml:space="preserve">
     <value>Fills in and confirms the "How many?" box for FC chest moves and stack splits. Trade amounts are always filled in.</value>
   </data>
+  <data name="General" xml:space="preserve">
+    <value>General</value>
+  </data>
   <data name="KofiTooltip" xml:space="preserve">
-    <value>Ko-fi (because sorting is thirsty work)</value>
+    <value>Ko-fi (sadly, Shift + right-click doesn't work on this one)</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>Language</value>
@@ -200,9 +203,6 @@
   <data name="SplitStack" xml:space="preserve">
     <value>Split stack in half</value>
   </data>
-  <data name="TableOpen" xml:space="preserve">
-    <value>Open</value>
-  </data>
   <data name="TargetFcChestResult" xml:space="preserve">
     <value>Deposits to the current tab, or takes the item out</value>
   </data>
@@ -232,5 +232,11 @@
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>Shortest time between two right-click actions. Raise it if moves get skipped.</value>
+  </data>
+  <data name="UseDalamudTheme" xml:space="preserve">
+    <value>Use Dalamud theme</value>
+  </data>
+  <data name="UseDalamudThemeTooltip" xml:space="preserve">
+    <value>Shows QuickTransfer in the colors of your own Dalamud theme instead of its navy and gold.</value>
   </data>
 </root>
