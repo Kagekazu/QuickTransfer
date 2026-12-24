@@ -263,8 +263,11 @@
   <data name="TargetVendorResult" xml:space="preserve">
     <value>アイテムを売却</value>
   </data>
-  <data name="Theme" xml:space="preserve">
-    <value>テーマ</value>
+  <data name="ThemeTooltip" xml:space="preserve">
+    <value>{0}テーマ</value>
+  </data>
+  <data name="DalamudThemeTooltip" xml:space="preserve">
+    <value>Dalamudテーマ：Dalamudで設定した色</value>
   </data>
   <data name="TransferCooldown" xml:space="preserve">
     <value>移動の間隔</value>

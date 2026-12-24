@@ -81,8 +81,16 @@ public class PluginUI : ThemedWindow
     {
         var start = ImGui.GetCursorPos();
         var checkWidth = ImGui.CalcTextSize(QuickTransferStrings.Enabled).X + (26f * ImGuiHelpers.GlobalScale);
-        var right = start.X + Widgets.Available - checkWidth;
-        ImGui.SetCursorPosX(right);
+        var dots = start.X + Widgets.Available - Widgets.ThemeDotsWidth;
+        ImGui.SetCursorPos(new Vector2(dots, start.Y + (5f * ImGuiHelpers.GlobalScale)));
+        if (Widgets.ThemeDots(choice => choice == ThemeChoice.Dalamud ? QuickTransferStrings.DalamudThemeTooltip : string.Format(QuickTransferStrings.ThemeTooltip, choice)))
+        {
+            config.SelectedTheme = Theme.Choice;
+            config.OnSettingChanged();
+        }
+
+        var right = dots - (ImGui.GetStyle().ItemSpacing.X * 2f) - checkWidth;
+        ImGui.SetCursorPos(start with { X = right });
         Check(QuickTransferStrings.Enabled, config.Enabled, v => config.Enabled = v);
         var bottom = ImGui.GetCursorPos();
 
@@ -126,7 +134,7 @@ public class PluginUI : ThemedWindow
         Widgets.BlockGrid("##shortcuts", names.Max(name => ImGui.CalcTextSize(name).X), [.. Shortcuts.Select(KeyName)], names.Length, (row, height) =>
         {
             var active = config.Enabled && row == current;
-            ImGui.AlignTextToFramePadding();
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + ((height - ImGui.GetTextLineHeight()) / 2f));
             ImGui.TextColored(active ? Theme.Colors.Accent.Main : Theme.Colors.Muted, names[row]);
             for (var column = 0; column < Shortcuts.Length; column++)
             {
@@ -304,11 +312,6 @@ public class PluginUI : ThemedWindow
 
         using var card = Widgets.Card();
         DrawLanguageCombo();
-        if (Widgets.ThemeRow(QuickTransferStrings.Theme))
-        {
-            config.SelectedTheme = Theme.Choice;
-            config.OnSettingChanged();
-        }
     }
 
     private void DrawAdvanced()

@@ -263,8 +263,11 @@
   <data name="TargetVendorResult" xml:space="preserve">
     <value>Sells the item</value>
   </data>
-  <data name="Theme" xml:space="preserve">
-    <value>Theme</value>
+  <data name="ThemeTooltip" xml:space="preserve">
+    <value>{0} theme</value>
+  </data>
+  <data name="DalamudThemeTooltip" xml:space="preserve">
+    <value>Dalamud theme: the colors you set in Dalamud</value>
   </data>
   <data name="TransferCooldown" xml:space="preserve">
     <value>Transfer cooldown</value>

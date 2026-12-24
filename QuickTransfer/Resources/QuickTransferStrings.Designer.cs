@@ -489,9 +489,15 @@ namespace QuickTransfer.Resources {
             }
         }
 
-        internal static string Theme {
+        internal static string ThemeTooltip {
             get {
-                return ResourceManager.GetString("Theme", resourceCulture);
+                return ResourceManager.GetString("ThemeTooltip", resourceCulture);
+            }
+        }
+
+        internal static string DalamudThemeTooltip {
+            get {
+                return ResourceManager.GetString("DalamudThemeTooltip", resourceCulture);
             }
         }
 

@@ -263,8 +263,11 @@
   <data name="TargetVendorResult" xml:space="preserve">
     <value>出售物品</value>
   </data>
-  <data name="Theme" xml:space="preserve">
-    <value>主题</value>
+  <data name="ThemeTooltip" xml:space="preserve">
+    <value>{0} 主题</value>
+  </data>
+  <data name="DalamudThemeTooltip" xml:space="preserve">
+    <value>Dalamud 主题：使用你在 Dalamud 中设置的颜色</value>
   </data>
   <data name="TransferCooldown" xml:space="preserve">
     <value>转移冷却时间</value>

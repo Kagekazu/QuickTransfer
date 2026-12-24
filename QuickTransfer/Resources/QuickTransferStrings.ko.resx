@@ -263,8 +263,11 @@
   <data name="TargetVendorResult" xml:space="preserve">
     <value>아이템 판매</value>
   </data>
-  <data name="Theme" xml:space="preserve">
-    <value>테마</value>
+  <data name="ThemeTooltip" xml:space="preserve">
+    <value>{0} 테마</value>
+  </data>
+  <data name="DalamudThemeTooltip" xml:space="preserve">
+    <value>Dalamud 테마: Dalamud에서 설정한 색상</value>
   </data>
   <data name="TransferCooldown" xml:space="preserve">
     <value>이동 대기 시간</value>
