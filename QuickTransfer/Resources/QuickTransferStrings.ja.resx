@@ -56,6 +56,39 @@
   <data name="Automatic" xml:space="preserve">
     <value>自動</value>
   </data>
+  <data name="CellArmoury" xml:space="preserve">
+    <value>アーマリーへ</value>
+  </data>
+  <data name="CellDeposit" xml:space="preserve">
+    <value>預ける</value>
+  </data>
+  <data name="CellPaused" xml:space="preserve">
+    <value>停止中</value>
+  </data>
+  <data name="CellRetainer" xml:space="preserve">
+    <value>リテイナーへ</value>
+  </data>
+  <data name="CellSaddlebag" xml:space="preserve">
+    <value>かばんへ</value>
+  </data>
+  <data name="CellSell" xml:space="preserve">
+    <value>売却</value>
+  </data>
+  <data name="CellSort" xml:space="preserve">
+    <value>せいとん</value>
+  </data>
+  <data name="CellTakeHalf" xml:space="preserve">
+    <value>半分取り出す</value>
+  </data>
+  <data name="CellTidy" xml:space="preserve">
+    <value>タブを整理</value>
+  </data>
+  <data name="CellTrade" xml:space="preserve">
+    <value>トレードに追加</value>
+  </data>
+  <data name="ChangeKey" xml:space="preserve">
+    <value>キーを変更</value>
+  </data>
   <data name="CommandHelp" xml:space="preserve">
     <value>QuickTransferの設定を開く</value>
   </data>
@@ -164,6 +197,12 @@
   <data name="Mouse5" xml:space="preserve">
     <value>マウスボタン5</value>
   </data>
+  <data name="NothingOpen" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="OpenNow" xml:space="preserve">
+    <value>開いている画面：</value>
+  </data>
   <data name="PlusRightClick" xml:space="preserve">
     <value>+ 右クリック</value>
   </data>
@@ -178,9 +217,6 @@
   </data>
   <data name="ResetShortcutsHelp" xml:space="preserve">
     <value>ショートカットのキーとマウスボタンを初期設定に戻します。カンパニーチェストとショップの設定はそのままです。</value>
-  </data>
-  <data name="RightNow" xml:space="preserve">
-    <value>現在：{0}</value>
   </data>
   <data name="SellToVendors" xml:space="preserve">
     <value>ショップに売却する</value>
@@ -227,16 +263,13 @@
   <data name="TargetVendorResult" xml:space="preserve">
     <value>アイテムを売却</value>
   </data>
+  <data name="Theme" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
   <data name="TransferCooldown" xml:space="preserve">
     <value>移動の間隔</value>
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>右クリック操作どうしの最短間隔です。移動が抜ける場合は値を上げてください。</value>
-  </data>
-  <data name="UseDalamudTheme" xml:space="preserve">
-    <value>Dalamudのテーマを使う</value>
-  </data>
-  <data name="UseDalamudThemeTooltip" xml:space="preserve">
-    <value>QuickTransferを紺と金ではなく、お使いのDalamudテーマの色で表示します。</value>
   </data>
 </root>

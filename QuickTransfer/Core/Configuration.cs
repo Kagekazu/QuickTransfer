@@ -1,12 +1,13 @@
 using Dalamud.Configuration;
 using Dalamud.Game.ClientState.Keys;
 using Dalamud.Plugin;
+using Genesis;
 namespace QuickTransfer;
 
 [Serializable]
 public sealed class Configuration : IPluginConfiguration
 {
-    public const int CurrentVersion = 6;
+    public const int CurrentVersion = 7;
 
     [NonSerialized] private bool _pendingPersist;
 
@@ -37,6 +38,9 @@ public sealed class Configuration : IPluginConfiguration
     public bool MiddleClickUseXButton2 { get; set; } = false;
     public bool YieldQuickTransferOnRetainerSellList { get; set; } = true;
     public string Language { get; set; } = string.Empty;
+    public ThemeChoice SelectedTheme { get; set; }
+
+    // Before version 7. Only read, to keep the choice.
     public bool UseDalamudTheme { get; set; }
 
     public int Version { get; set; } = CurrentVersion;

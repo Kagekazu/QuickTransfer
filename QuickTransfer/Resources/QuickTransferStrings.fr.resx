@@ -56,6 +56,39 @@
   <data name="Automatic" xml:space="preserve">
     <value>Automatique</value>
   </data>
+  <data name="CellArmoury" xml:space="preserve">
+    <value>À l’Arsenal</value>
+  </data>
+  <data name="CellDeposit" xml:space="preserve">
+    <value>Déposer</value>
+  </data>
+  <data name="CellPaused" xml:space="preserve">
+    <value>En pause</value>
+  </data>
+  <data name="CellRetainer" xml:space="preserve">
+    <value>Au servant</value>
+  </data>
+  <data name="CellSaddlebag" xml:space="preserve">
+    <value>Vers la sacoche</value>
+  </data>
+  <data name="CellSell" xml:space="preserve">
+    <value>Vendre</value>
+  </data>
+  <data name="CellSort" xml:space="preserve">
+    <value>Trier</value>
+  </data>
+  <data name="CellTakeHalf" xml:space="preserve">
+    <value>Prendre la moitié</value>
+  </data>
+  <data name="CellTidy" xml:space="preserve">
+    <value>Ranger l’onglet</value>
+  </data>
+  <data name="CellTrade" xml:space="preserve">
+    <value>À l’échange</value>
+  </data>
+  <data name="ChangeKey" xml:space="preserve">
+    <value>Changer la touche</value>
+  </data>
   <data name="CommandHelp" xml:space="preserve">
     <value>Ouvrir les paramètres de QuickTransfer</value>
   </data>
@@ -164,6 +197,12 @@
   <data name="Mouse5" xml:space="preserve">
     <value>Bouton de souris 5</value>
   </data>
+  <data name="NothingOpen" xml:space="preserve">
+    <value>Rien</value>
+  </data>
+  <data name="OpenNow" xml:space="preserve">
+    <value>Ouvert :</value>
+  </data>
   <data name="PlusRightClick" xml:space="preserve">
     <value>+ clic droit</value>
   </data>
@@ -178,9 +217,6 @@
   </data>
   <data name="ResetShortcutsHelp" xml:space="preserve">
     <value>Rétablit les touches et boutons de souris par défaut. Les options du coffre de compagnie et du marchand restent inchangées.</value>
-  </data>
-  <data name="RightNow" xml:space="preserve">
-    <value>Actuellement : {0}</value>
   </data>
   <data name="SellToVendors" xml:space="preserve">
     <value>Vendre aux marchands</value>
@@ -227,16 +263,13 @@
   <data name="TargetVendorResult" xml:space="preserve">
     <value>Vend l’objet</value>
   </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Thème</value>
+  </data>
   <data name="TransferCooldown" xml:space="preserve">
     <value>Délai entre transferts</value>
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>Délai minimal entre deux actions au clic droit. Augmentez-le si des déplacements sont ignorés.</value>
-  </data>
-  <data name="UseDalamudTheme" xml:space="preserve">
-    <value>Utiliser le thème de Dalamud</value>
-  </data>
-  <data name="UseDalamudThemeTooltip" xml:space="preserve">
-    <value>Affiche QuickTransfer avec les couleurs de votre thème Dalamud au lieu du bleu nuit et de l'or.</value>
   </data>
 </root>

@@ -11,7 +11,7 @@ public class PluginUI : ThemedWindow
 {
     private const string WindowId = "QuickTransferSettings";
 
-    private static readonly Vector4 WarningColor = new(0.95f, 0.75f, 0.35f, 1f);
+    private static readonly Shortcut[] Shortcuts = Enum.GetValues<Shortcut>();
 
     private static (string Open, string Result)[] QuickTransferTargets =>
     [
@@ -25,15 +25,19 @@ public class PluginUI : ThemedWindow
     ];
 
     private readonly Configuration config;
+    private Shortcut selected = Shortcut.QuickTransfer;
+
+    // Follows the open window until a block is clicked.
+    private int? selectedRow;
 
     public PluginUI(Configuration config)
         : base($"QuickTransfer v{Svc.PluginInterface.Manifest.AssemblyVersion}###{WindowId}")
     {
         this.config = config;
-        Theme.UseDalamudTheme = config.UseDalamudTheme;
+        Theme.Choice = config.SelectedTheme;
 
         SizeCondition = ImGuiCond.FirstUseEver;
-        Size = new Vector2(700, 620);
+        Size = new Vector2(700, 660);
         SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(380, 300),
@@ -54,106 +58,257 @@ public class PluginUI : ThemedWindow
 
     public override void OnClose()
     {
+        selectedRow = null;
         config.PersistIfDirty();
         base.OnClose();
     }
 
-    protected override void DrawContent()
+    protected override void DrawContent() => DrawWindow(OpenWindows.Current());
+
+    private void DrawWindow(OpenWindows open)
     {
-        DrawMaster();
-        CardPair("##Transfer", DrawQuickTransfer, DrawArmoury);
-        CardPair("##SplitSort", DrawSplit, DrawSort);
-        CardPair("##Other", DrawCompanyChest, DrawGeneral);
+        DrawStatus(open);
+        ImGui.Spacing();
+        DrawGrid(open);
+        ImGui.Spacing();
+        DrawDetails(open);
+        ImGui.Spacing();
+        DrawGeneral();
         DrawAdvanced();
     }
 
-    private void DrawMaster()
+    private void DrawStatus(OpenWindows open)
     {
-        using var card = Widgets.Card();
-        Toggle(QuickTransferStrings.Enabled, config.Enabled, v => config.Enabled = v, QuickTransferStrings.EnabledHelp);
+        var start = ImGui.GetCursorPos();
+        var checkWidth = ImGui.CalcTextSize(QuickTransferStrings.Enabled).X + (26f * ImGuiHelpers.GlobalScale);
+        var right = start.X + Widgets.Available - checkWidth;
+        ImGui.SetCursorPosX(right);
+        Check(QuickTransferStrings.Enabled, config.Enabled, v => config.Enabled = v);
+        var bottom = ImGui.GetCursorPos();
+
+        ImGui.SetCursorPos(start with { Y = start.Y + (4f * ImGuiHelpers.GlobalScale) });
+        ImGui.PushTextWrapPos(right - ImGui.GetStyle().ItemSpacing.X);
+        if (config.Enabled)
+        {
+            var row = ShortcutGrid.RowOf(open);
+            ImGui.TextColored(Theme.Colors.Muted, QuickTransferStrings.OpenNow);
+            ImGui.SameLine();
+            ImGui.TextUnformatted(row == ShortcutGrid.Rows.Length - 1 ? QuickTransferStrings.NothingOpen : ShortcutGrid.RowNames[row]);
+        }
+        else
+        {
+            ImGui.TextColored(Theme.Warning, QuickTransferStrings.EnabledHelp);
+        }
+
+        ImGui.PopTextWrapPos();
+        ImGui.SetCursorPos(bottom with { Y = Math.Max(bottom.Y, ImGui.GetCursorPosY()) });
+
         if (ModifierBindings.HasModifierConflict(config, out var conflict))
         {
-            ImGui.TextColored(WarningColor, $"{conflict} {QuickTransferStrings.ConflictPriority}");
+            ImGui.PushTextWrapPos();
+            ImGui.TextColored(Theme.Warning, $"{conflict} {QuickTransferStrings.ConflictPriority}");
+            ImGui.PopTextWrapPos();
         }
     }
 
-    private void DrawQuickTransfer()
+    private void DrawGrid(OpenWindows open)
     {
-        ShortcutHeader(FontAwesomeIcon.ExchangeAlt, QuickTransferStrings.QuickTransfer, config.EnableShiftQuickTransfer, v => config.EnableShiftQuickTransfer = v, QuickTransferHelp());
-        using var disabled = ImRaii.Disabled(!config.EnableShiftQuickTransfer);
-        DrawModifierCombo("##QuickTransferModifier", config.ShiftActionModifier, v => config.ShiftActionModifier = v);
-        LiveLine(config.EnableShiftQuickTransfer, ContextMenuHandler.DescribeQuickTransfer(config, OpenWindows.Current()));
-        Toggle(QuickTransferStrings.SellToVendors, config.EnableVendorQuickSell, v => config.EnableVendorQuickSell = v);
-        Toggle(
-            QuickTransferStrings.LeaveRetainerMarketAlone,
-            config.YieldQuickTransferOnRetainerSellList,
-            v => config.YieldQuickTransferOnRetainerSellList = v,
-            QuickTransferStrings.LeaveRetainerMarketAloneHelp);
-    }
+        var current = ShortcutGrid.RowOf(open);
+        var shown = selectedRow ?? current;
+        var names = ShortcutGrid.RowNames;
 
-    private void DrawArmoury()
-    {
-        ShortcutHeader(FontAwesomeIcon.ShieldAlt, QuickTransferStrings.ArmouryInOut, config.EnableCtrlArmoury, v => config.EnableCtrlArmoury = v, QuickTransferStrings.ArmouryHelp);
-        using var disabled = ImRaii.Disabled(!config.EnableCtrlArmoury);
-        DrawModifierCombo("##ArmouryModifier", config.CtrlActionModifier, v => config.CtrlActionModifier = v);
-        LiveLine(config.EnableCtrlArmoury, ContextMenuHandler.DescribeArmoury(OpenWindows.Current()));
-    }
+        // The open row shows what a click does right now, also when more than one of these windows is open.
+        var cells = ShortcutGrid.Rows
+            .Select((row, index) => Shortcuts.Select(shortcut => ShortcutGrid.Describe(shortcut, config, index == current ? open : row)).ToArray())
+            .ToArray();
+        var cellWidth = cells.SelectMany(row => row).Max(text => ImGui.CalcTextSize(text).X) + (16f * ImGuiHelpers.GlobalScale);
 
-    private void DrawSplit()
-    {
-        ShortcutHeader(FontAwesomeIcon.Cut, QuickTransferStrings.SplitStack, config.EnableAltSplit, v => config.EnableAltSplit = v, QuickTransferStrings.SplitHelp);
-        using (ImRaii.Disabled(!config.EnableAltSplit))
+        Widgets.BlockGrid("##shortcuts", names.Max(name => ImGui.CalcTextSize(name).X), [.. Shortcuts.Select(KeyName)], names.Length, (row, height) =>
         {
-            DrawModifierCombo("##SplitModifier", config.AltActionModifier, v => config.AltActionModifier = v);
+            var active = config.Enabled && row == current;
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(active ? Theme.Colors.Accent.Main : Theme.Colors.Muted, names[row]);
+            for (var column = 0; column < Shortcuts.Length; column++)
+            {
+                ImGui.TableNextColumn();
+                var text = cells[row][column];
+                Vector4? color = active && text.Length > 0 ? Theme.Colors.Accent.Main : null;
+                if (Widgets.Block($"##{column}", text, height, color, selected: row == shown && Shortcuts[column] == selected))
+                {
+                    selectedRow = row;
+                    selected = Shortcuts[column];
+                }
+            }
+        }, selectedColumn: Array.IndexOf(Shortcuts, selected), minColumnWidth: cellWidth);
+    }
+
+    private string KeyName(Shortcut shortcut)
+    {
+        if (shortcut != Shortcut.Sort)
+        {
+            return $"{ModifierBindings.GetDisplayName(KeyOf(shortcut))}\n{QuickTransferStrings.PlusRightClick}";
         }
 
-        Toggle(
-            QuickTransferStrings.FillQuantity,
-            config.AutoConfirmCompanyChestQuantity,
-            v => config.AutoConfirmCompanyChestQuantity = v,
-            QuickTransferStrings.FillQuantityHelp);
+        List<string> buttons = [];
+        if (config.MiddleClickUseMButton)
+        {
+            buttons.Add(QuickTransferStrings.MiddleButton);
+        }
+
+        if (config.MiddleClickUseXButton1)
+        {
+            buttons.Add(QuickTransferStrings.Mouse4);
+        }
+
+        if (config.MiddleClickUseXButton2)
+        {
+            buttons.Add(QuickTransferStrings.Mouse5);
+        }
+
+        return string.Join('\n', buttons);
     }
 
-    private void DrawSort()
+    private VirtualKey KeyOf(Shortcut shortcut) => shortcut switch
     {
-        ShortcutHeader(FontAwesomeIcon.SortAlphaDown, QuickTransferStrings.SortUnderCursor, config.EnableMiddleClickSort, v => config.EnableMiddleClickSort = v, QuickTransferStrings.SortHelp);
-        using var disabled = ImRaii.Disabled(!config.EnableMiddleClickSort);
-        MouseButton(QuickTransferStrings.MiddleButton, config.MiddleClickUseMButton, v => config.MiddleClickUseMButton = v);
-        SameLineIfFits(QuickTransferStrings.Mouse4);
-        MouseButton(QuickTransferStrings.Mouse4, config.MiddleClickUseXButton1, v => config.MiddleClickUseXButton1 = v);
-        SameLineIfFits(QuickTransferStrings.Mouse5);
-        MouseButton(QuickTransferStrings.Mouse5, config.MiddleClickUseXButton2, v => config.MiddleClickUseXButton2 = v);
+        Shortcut.QuickTransfer => config.ShiftActionModifier,
+        Shortcut.Armoury => config.CtrlActionModifier,
+        _ => config.AltActionModifier
+    };
 
-        using var chestDisabled = ImRaii.Disabled(!config.EnableCompanyChest);
-        Toggle(
-            QuickTransferStrings.FcTidy,
-            config.EnableCompanyChestMiddleClickOrganize,
-            v => config.EnableCompanyChestMiddleClickOrganize = v,
-            QuickTransferStrings.FcTidyHelp);
+    private void SetKey(Shortcut shortcut, VirtualKey key)
+    {
+        switch (shortcut)
+        {
+            case Shortcut.QuickTransfer:
+                config.ShiftActionModifier = key;
+                break;
+            case Shortcut.Armoury:
+                config.CtrlActionModifier = key;
+                break;
+            default:
+                config.AltActionModifier = key;
+                break;
+        }
+
+        config.OnSettingChanged();
     }
 
-    private void DrawCompanyChest()
+    private void DrawDetails(OpenWindows open)
     {
-        CardTitle(QuickTransferStrings.FcChest);
-        Toggle(QuickTransferStrings.EnableFcHelpers, config.EnableCompanyChest, v => config.EnableCompanyChest = v, QuickTransferStrings.EnableFcHelpersHelp);
+        var current = ShortcutGrid.RowOf(open);
+        var row = selectedRow ?? current;
+        var windows = row == current ? open : ShortcutGrid.Rows[row];
 
+        using var card = Widgets.Card();
+        switch (selected)
+        {
+            case Shortcut.QuickTransfer:
+                DetailsHeader(QuickTransferStrings.QuickTransfer, ContextMenuHandler.DescribeQuickTransfer(config, windows), QuickTransferHelp());
+                Check(QuickTransferStrings.Enabled, config.EnableShiftQuickTransfer, v => config.EnableShiftQuickTransfer = v);
+                using (ImRaii.Disabled(!config.EnableShiftQuickTransfer))
+                {
+                    Check(QuickTransferStrings.SellToVendors, config.EnableVendorQuickSell, v => config.EnableVendorQuickSell = v);
+                    Check(
+                        QuickTransferStrings.LeaveRetainerMarketAlone,
+                        config.YieldQuickTransferOnRetainerSellList,
+                        v => config.YieldQuickTransferOnRetainerSellList = v,
+                        QuickTransferStrings.LeaveRetainerMarketAloneHelp);
+                }
+
+                DrawChestOption(QuickTransferStrings.DepositEmptyFirst, config.CompanyChestDepositEmptySlotsFirst, v => config.CompanyChestDepositEmptySlotsFirst = v, QuickTransferStrings.DepositEmptyFirstHelp);
+                break;
+            case Shortcut.Armoury:
+                DetailsHeader(QuickTransferStrings.ArmouryInOut, ContextMenuHandler.DescribeArmoury(windows), QuickTransferStrings.ArmouryHelp);
+                Check(QuickTransferStrings.Enabled, config.EnableCtrlArmoury, v => config.EnableCtrlArmoury = v);
+                break;
+            case Shortcut.Split:
+                DetailsHeader(QuickTransferStrings.SplitStack, QuickTransferStrings.SplitHelp);
+                Check(QuickTransferStrings.Enabled, config.EnableAltSplit, v => config.EnableAltSplit = v);
+
+                // Also fills the prompts of FC chest moves, so it stays available with splitting off.
+                Check(QuickTransferStrings.FillQuantity, config.AutoConfirmCompanyChestQuantity, v => config.AutoConfirmCompanyChestQuantity = v, QuickTransferStrings.FillQuantityHelp);
+                break;
+            default:
+                DetailsHeader(QuickTransferStrings.SortUnderCursor, QuickTransferStrings.SortHelp);
+                Check(QuickTransferStrings.Enabled, config.EnableMiddleClickSort, v => config.EnableMiddleClickSort = v);
+                using (ImRaii.Disabled(!config.EnableMiddleClickSort))
+                {
+                    Check(QuickTransferStrings.MiddleButton, config.MiddleClickUseMButton, v => config.MiddleClickUseMButton = v);
+                    Check(QuickTransferStrings.Mouse4, config.MiddleClickUseXButton1, v => config.MiddleClickUseXButton1 = v);
+                    Check(QuickTransferStrings.Mouse5, config.MiddleClickUseXButton2, v => config.MiddleClickUseXButton2 = v);
+                    DrawChestOption(QuickTransferStrings.FcTidy, config.EnableCompanyChestMiddleClickOrganize, v => config.EnableCompanyChestMiddleClickOrganize = v, QuickTransferStrings.FcTidyHelp);
+                }
+
+                break;
+        }
+    }
+
+    private void DetailsHeader(string title, string description, string? help = null)
+    {
+        var start = ImGui.GetCursorPos();
+        var right = start.X + Widgets.Available;
+        if (selected != Shortcut.Sort)
+        {
+            var width = ImGui.CalcTextSize(QuickTransferStrings.ChangeKey).X + (ImGui.GetStyle().FramePadding.X * 2f);
+            right -= width;
+            ImGui.SetCursorPosX(right);
+            if (ImGui.Button(QuickTransferStrings.ChangeKey))
+            {
+                ImGui.OpenPopup("##keys");
+            }
+
+            DrawKeyPopup();
+            ImGui.SetCursorPos(start);
+        }
+
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextUnformatted(title);
+        Widgets.HelpMarker(help);
+        ImGui.PushTextWrapPos(right - ImGui.GetStyle().ItemSpacing.X);
+        ImGui.TextColored(Theme.Colors.Muted, description);
+        ImGui.PopTextWrapPos();
+        ImGui.Spacing();
+    }
+
+    private void DrawKeyPopup()
+    {
+        using var popup = ImRaii.Popup("##keys");
+        if (!popup)
+        {
+            return;
+        }
+
+        foreach (var key in ModifierBindings.AllowedModifiers)
+        {
+            if (ImGui.Selectable(ModifierBindings.GetDisplayName(key), key == KeyOf(selected)))
+            {
+                SetKey(selected, key);
+            }
+        }
+    }
+
+    private void DrawChestOption(string label, bool value, Action<bool> set, string help)
+    {
+        Check(QuickTransferStrings.EnableFcHelpers, config.EnableCompanyChest, v => config.EnableCompanyChest = v, QuickTransferStrings.EnableFcHelpersHelp);
+        using var indent = ImRaii.PushIndent(26f * ImGuiHelpers.GlobalScale, false);
         using var disabled = ImRaii.Disabled(!config.EnableCompanyChest);
-        Toggle(
-            QuickTransferStrings.DepositEmptyFirst,
-            config.CompanyChestDepositEmptySlotsFirst,
-            v => config.CompanyChestDepositEmptySlotsFirst = v,
-            QuickTransferStrings.DepositEmptyFirstHelp);
+        Check(label, value, set, help);
     }
 
     private void DrawGeneral()
     {
-        CardTitle(QuickTransferStrings.General);
+        if (!ImGui.CollapsingHeader($"{QuickTransferStrings.General}###General"))
+        {
+            return;
+        }
+
+        using var card = Widgets.Card();
         DrawLanguageCombo();
-        Toggle(
-            QuickTransferStrings.UseDalamudTheme,
-            config.UseDalamudTheme,
-            v => Theme.UseDalamudTheme = config.UseDalamudTheme = v,
-            QuickTransferStrings.UseDalamudThemeTooltip);
+        if (Widgets.ThemeRow(QuickTransferStrings.Theme))
+        {
+            config.SelectedTheme = Theme.Choice;
+            config.OnSettingChanged();
+        }
     }
 
     private void DrawAdvanced()
@@ -167,10 +322,10 @@ public class PluginUI : ThemedWindow
         Milliseconds(QuickTransferStrings.ModifierLatch, config.ModifierLatchMs, 500, 10, v => config.ModifierLatchMs = v, QuickTransferStrings.ModifierLatchHelp);
         Milliseconds(QuickTransferStrings.TransferCooldown, config.TransferCooldownMs, 1000, 50, v => config.TransferCooldownMs = v, QuickTransferStrings.TransferCooldownHelp);
 
-        Toggle(QuickTransferStrings.DebugLog, config.DebugMode, v => config.DebugMode = v);
+        Check(QuickTransferStrings.DebugLog, config.DebugMode, v => config.DebugMode = v);
         if (config.DebugMode)
         {
-            ImGui.TextColored(WarningColor, QuickTransferStrings.DebugLogWarning);
+            ImGui.TextColored(Theme.Warning, QuickTransferStrings.DebugLogWarning);
         }
 
         if (ImGui.Button(QuickTransferStrings.ResetShortcuts))
@@ -180,41 +335,6 @@ public class PluginUI : ThemedWindow
         }
 
         Widgets.HelpMarker(QuickTransferStrings.ResetShortcutsHelp);
-    }
-
-    private void DrawModifierCombo(string id, VirtualKey modifier, Action<VirtualKey> setModifier)
-    {
-        var rowModifier = ModifierBindings.SanitizeModifier(modifier);
-        if (rowModifier != modifier)
-        {
-            setModifier(rowModifier);
-            config.OnSettingChanged();
-        }
-
-        ImGui.SetNextItemWidth(100 * ImGuiHelpers.GlobalScale);
-        using (var combo = ImRaii.Combo(id, ModifierBindings.GetDisplayName(rowModifier)))
-        {
-            if (combo)
-            {
-                foreach (var option in ModifierBindings.AllowedModifiers)
-                {
-                    var selected = option == rowModifier;
-                    if (ImGui.Selectable(ModifierBindings.GetDisplayName(option), selected))
-                    {
-                        setModifier(option);
-                        config.OnSettingChanged();
-                    }
-
-                    if (selected)
-                    {
-                        ImGui.SetItemDefaultFocus();
-                    }
-                }
-            }
-        }
-
-        ImGui.SameLine();
-        ImGui.TextUnformatted(QuickTransferStrings.PlusRightClick);
     }
 
     private void DrawLanguageCombo()
@@ -291,90 +411,12 @@ public class PluginUI : ThemedWindow
     private static string QuickTransferHelp() =>
         $"{QuickTransferStrings.QuickTransferIntro}\n\n{string.Join('\n', QuickTransferTargets.Select(target => $"{target.Open}: {target.Result}"))}";
 
-    private static void CardPair(string id, Action left, Action right)
+    private void Check(string label, bool value, Action<bool> set, string? help = null)
     {
-        var width = (Widgets.Available - Widgets.CardGap) / 2f;
-        if (width >= 290f * ImGuiHelpers.GlobalScale)
-        {
-            Widgets.CardRow(id, (width, false, left), (width, false, right));
-            return;
-        }
-
-        using (Widgets.Card())
-        {
-            left();
-        }
-
-        using (Widgets.Card())
-        {
-            right();
-        }
-    }
-
-    private static void CardTitle(string title)
-    {
-        ImGui.TextColored(Theme.Colors.Accent.Heading, title);
-        ImGui.Spacing();
-    }
-
-    private void ShortcutHeader(FontAwesomeIcon icon, string name, bool value, Action<bool> set, string help)
-    {
-        var tile = 30f * ImGuiHelpers.GlobalScale;
-        var switchSize = ImGuiHelpers.ScaledVector2(34f, 20f);
-        var start = ImGui.GetCursorPos();
-        var right = start.X + Widgets.Available;
-
-        Widgets.IconTile(icon, tile);
-        ImGui.SetCursorPos(start + new Vector2(tile + (10f * ImGuiHelpers.GlobalScale), (tile - ImGui.GetTextLineHeight()) / 2f));
-        ImGui.TextColored(Theme.Colors.Accent.Heading, name);
-        var changed = ImGui.IsItemClicked();
-        value ^= changed;
-        Widgets.HelpMarker(help);
-
-        ImGui.SetCursorPos(new Vector2(right - switchSize.X, start.Y + ((tile - switchSize.Y) / 2f)));
-        changed |= Widgets.Switch(name, ref value);
-        if (changed)
+        if (Widgets.Check(label, ref value, help))
         {
             set(value);
             config.OnSettingChanged();
-        }
-
-        ImGui.SetCursorPos(start with { Y = start.Y + tile });
-        ImGui.Dummy(Vector2.Zero);
-    }
-
-    private void LiveLine(bool shortcutEnabled, string text)
-    {
-        if (config.Enabled && shortcutEnabled)
-        {
-            Widgets.Highlight(string.Format(QuickTransferStrings.Culture, QuickTransferStrings.RightNow, text), Widgets.Available);
-        }
-    }
-
-    private void Toggle(string label, bool value, Action<bool> set, string? help = null)
-    {
-        if (Widgets.SwitchRow(label, ref value, help))
-        {
-            set(value);
-            config.OnSettingChanged();
-        }
-    }
-
-    private void MouseButton(string label, bool value, Action<bool> set)
-    {
-        if (Widgets.ChoiceButton(label, value, value ? Theme.Colors.Accent.Bright : Theme.Colors.Muted))
-        {
-            set(!value);
-            config.OnSettingChanged();
-        }
-    }
-
-    private static void SameLineIfFits(string label)
-    {
-        ImGui.SameLine();
-        if (Widgets.Available < ImGui.CalcTextSize(label).X + (ImGui.GetStyle().FramePadding.X * 2f))
-        {
-            ImGui.NewLine();
         }
     }
 
