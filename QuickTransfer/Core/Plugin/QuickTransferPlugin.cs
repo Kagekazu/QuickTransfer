@@ -191,6 +191,11 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
             Configuration.MiddleClickUseXButton2 = false;
         }
 
+        if (Configuration.Version < 7 && Configuration.UseDalamudTheme)
+        {
+            Configuration.SelectedTheme = Genesis.ThemeChoice.Dalamud;
+        }
+
         Configuration.Version = Configuration.CurrentVersion;
         try
         {

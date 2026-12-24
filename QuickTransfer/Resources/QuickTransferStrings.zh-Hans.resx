@@ -56,6 +56,39 @@
   <data name="Automatic" xml:space="preserve">
     <value>自动</value>
   </data>
+  <data name="CellArmoury" xml:space="preserve">
+    <value>存入兵装库</value>
+  </data>
+  <data name="CellDeposit" xml:space="preserve">
+    <value>存入</value>
+  </data>
+  <data name="CellPaused" xml:space="preserve">
+    <value>已暂停</value>
+  </data>
+  <data name="CellRetainer" xml:space="preserve">
+    <value>交给雇员</value>
+  </data>
+  <data name="CellSaddlebag" xml:space="preserve">
+    <value>存入鞍囊</value>
+  </data>
+  <data name="CellSell" xml:space="preserve">
+    <value>出售</value>
+  </data>
+  <data name="CellSort" xml:space="preserve">
+    <value>整理</value>
+  </data>
+  <data name="CellTakeHalf" xml:space="preserve">
+    <value>取出一半</value>
+  </data>
+  <data name="CellTidy" xml:space="preserve">
+    <value>整理分页</value>
+  </data>
+  <data name="CellTrade" xml:space="preserve">
+    <value>加入交易</value>
+  </data>
+  <data name="ChangeKey" xml:space="preserve">
+    <value>更改按键</value>
+  </data>
   <data name="CommandHelp" xml:space="preserve">
     <value>打开 QuickTransfer 设置</value>
   </data>
@@ -164,6 +197,12 @@
   <data name="Mouse5" xml:space="preserve">
     <value>鼠标 5</value>
   </data>
+  <data name="NothingOpen" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="OpenNow" xml:space="preserve">
+    <value>当前打开：</value>
+  </data>
   <data name="PlusRightClick" xml:space="preserve">
     <value>+ 右键</value>
   </data>
@@ -178,9 +217,6 @@
   </data>
   <data name="ResetShortcutsHelp" xml:space="preserve">
     <value>将快捷键和鼠标按键恢复为默认值。部队储物柜和商店选项保持不变。</value>
-  </data>
-  <data name="RightNow" xml:space="preserve">
-    <value>当前：{0}</value>
   </data>
   <data name="SellToVendors" xml:space="preserve">
     <value>出售给商店</value>
@@ -227,16 +263,13 @@
   <data name="TargetVendorResult" xml:space="preserve">
     <value>出售物品</value>
   </data>
+  <data name="Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
   <data name="TransferCooldown" xml:space="preserve">
     <value>转移冷却时间</value>
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>两次右键操作之间的最短间隔。如果有物品移动被跳过，请调高此值。</value>
-  </data>
-  <data name="UseDalamudTheme" xml:space="preserve">
-    <value>使用 Dalamud 主题</value>
-  </data>
-  <data name="UseDalamudThemeTooltip" xml:space="preserve">
-    <value>用你自己的 Dalamud 主题颜色显示 QuickTransfer，而不是深蓝配金色。</value>
   </data>
 </root>

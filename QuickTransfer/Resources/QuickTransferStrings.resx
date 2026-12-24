@@ -56,6 +56,39 @@
   <data name="Automatic" xml:space="preserve">
     <value>Automatic</value>
   </data>
+  <data name="CellArmoury" xml:space="preserve">
+    <value>To armoury</value>
+  </data>
+  <data name="CellDeposit" xml:space="preserve">
+    <value>Deposit</value>
+  </data>
+  <data name="CellPaused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="CellRetainer" xml:space="preserve">
+    <value>To retainer</value>
+  </data>
+  <data name="CellSaddlebag" xml:space="preserve">
+    <value>To saddlebag</value>
+  </data>
+  <data name="CellSell" xml:space="preserve">
+    <value>Sell</value>
+  </data>
+  <data name="CellSort" xml:space="preserve">
+    <value>Sort</value>
+  </data>
+  <data name="CellTakeHalf" xml:space="preserve">
+    <value>Take half</value>
+  </data>
+  <data name="CellTidy" xml:space="preserve">
+    <value>Tidy tab</value>
+  </data>
+  <data name="CellTrade" xml:space="preserve">
+    <value>Add to trade</value>
+  </data>
+  <data name="ChangeKey" xml:space="preserve">
+    <value>Change key</value>
+  </data>
   <data name="CommandHelp" xml:space="preserve">
     <value>Open QuickTransfer settings</value>
   </data>
@@ -164,6 +197,12 @@
   <data name="Mouse5" xml:space="preserve">
     <value>Mouse 5</value>
   </data>
+  <data name="NothingOpen" xml:space="preserve">
+    <value>Nothing</value>
+  </data>
+  <data name="OpenNow" xml:space="preserve">
+    <value>Open now:</value>
+  </data>
   <data name="PlusRightClick" xml:space="preserve">
     <value>+ right-click</value>
   </data>
@@ -178,9 +217,6 @@
   </data>
   <data name="ResetShortcutsHelp" xml:space="preserve">
     <value>Resets the shortcut keys and mouse buttons. FC chest and vendor options stay as they are.</value>
-  </data>
-  <data name="RightNow" xml:space="preserve">
-    <value>Right now: {0}</value>
   </data>
   <data name="SellToVendors" xml:space="preserve">
     <value>Sell to vendors</value>
@@ -227,16 +263,13 @@
   <data name="TargetVendorResult" xml:space="preserve">
     <value>Sells the item</value>
   </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Theme</value>
+  </data>
   <data name="TransferCooldown" xml:space="preserve">
     <value>Transfer cooldown</value>
   </data>
   <data name="TransferCooldownHelp" xml:space="preserve">
     <value>Shortest time between two right-click actions. Raise it if moves get skipped.</value>
-  </data>
-  <data name="UseDalamudTheme" xml:space="preserve">
-    <value>Use Dalamud theme</value>
-  </data>
-  <data name="UseDalamudThemeTooltip" xml:space="preserve">
-    <value>Shows QuickTransfer in the colors of your own Dalamud theme instead of its navy and gold.</value>
   </data>
 </root>

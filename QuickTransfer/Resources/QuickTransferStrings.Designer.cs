@@ -75,6 +75,72 @@ namespace QuickTransfer.Resources {
             }
         }
 
+        internal static string CellArmoury {
+            get {
+                return ResourceManager.GetString("CellArmoury", resourceCulture);
+            }
+        }
+
+        internal static string CellDeposit {
+            get {
+                return ResourceManager.GetString("CellDeposit", resourceCulture);
+            }
+        }
+
+        internal static string CellPaused {
+            get {
+                return ResourceManager.GetString("CellPaused", resourceCulture);
+            }
+        }
+
+        internal static string CellRetainer {
+            get {
+                return ResourceManager.GetString("CellRetainer", resourceCulture);
+            }
+        }
+
+        internal static string CellSaddlebag {
+            get {
+                return ResourceManager.GetString("CellSaddlebag", resourceCulture);
+            }
+        }
+
+        internal static string CellSell {
+            get {
+                return ResourceManager.GetString("CellSell", resourceCulture);
+            }
+        }
+
+        internal static string CellSort {
+            get {
+                return ResourceManager.GetString("CellSort", resourceCulture);
+            }
+        }
+
+        internal static string CellTakeHalf {
+            get {
+                return ResourceManager.GetString("CellTakeHalf", resourceCulture);
+            }
+        }
+
+        internal static string CellTidy {
+            get {
+                return ResourceManager.GetString("CellTidy", resourceCulture);
+            }
+        }
+
+        internal static string CellTrade {
+            get {
+                return ResourceManager.GetString("CellTrade", resourceCulture);
+            }
+        }
+
+        internal static string ChangeKey {
+            get {
+                return ResourceManager.GetString("ChangeKey", resourceCulture);
+            }
+        }
+
         internal static string CommandHelp {
             get {
                 return ResourceManager.GetString("CommandHelp", resourceCulture);
@@ -165,18 +231,6 @@ namespace QuickTransfer.Resources {
             }
         }
 
-        internal static string EnableFcHelpers {
-            get {
-                return ResourceManager.GetString("EnableFcHelpers", resourceCulture);
-            }
-        }
-
-        internal static string EnableFcHelpersHelp {
-            get {
-                return ResourceManager.GetString("EnableFcHelpersHelp", resourceCulture);
-            }
-        }
-
         internal static string Enabled {
             get {
                 return ResourceManager.GetString("Enabled", resourceCulture);
@@ -186,6 +240,18 @@ namespace QuickTransfer.Resources {
         internal static string EnabledHelp {
             get {
                 return ResourceManager.GetString("EnabledHelp", resourceCulture);
+            }
+        }
+
+        internal static string EnableFcHelpers {
+            get {
+                return ResourceManager.GetString("EnableFcHelpers", resourceCulture);
+            }
+        }
+
+        internal static string EnableFcHelpersHelp {
+            get {
+                return ResourceManager.GetString("EnableFcHelpersHelp", resourceCulture);
             }
         }
 
@@ -291,6 +357,18 @@ namespace QuickTransfer.Resources {
             }
         }
 
+        internal static string NothingOpen {
+            get {
+                return ResourceManager.GetString("NothingOpen", resourceCulture);
+            }
+        }
+
+        internal static string OpenNow {
+            get {
+                return ResourceManager.GetString("OpenNow", resourceCulture);
+            }
+        }
+
         internal static string PlusRightClick {
             get {
                 return ResourceManager.GetString("PlusRightClick", resourceCulture);
@@ -318,12 +396,6 @@ namespace QuickTransfer.Resources {
         internal static string ResetShortcutsHelp {
             get {
                 return ResourceManager.GetString("ResetShortcutsHelp", resourceCulture);
-            }
-        }
-
-        internal static string RightNow {
-            get {
-                return ResourceManager.GetString("RightNow", resourceCulture);
             }
         }
 
@@ -417,6 +489,12 @@ namespace QuickTransfer.Resources {
             }
         }
 
+        internal static string Theme {
+            get {
+                return ResourceManager.GetString("Theme", resourceCulture);
+            }
+        }
+
         internal static string TransferCooldown {
             get {
                 return ResourceManager.GetString("TransferCooldown", resourceCulture);
@@ -426,18 +504,6 @@ namespace QuickTransfer.Resources {
         internal static string TransferCooldownHelp {
             get {
                 return ResourceManager.GetString("TransferCooldownHelp", resourceCulture);
-            }
-        }
-
-        internal static string UseDalamudTheme {
-            get {
-                return ResourceManager.GetString("UseDalamudTheme", resourceCulture);
-            }
-        }
-
-        internal static string UseDalamudThemeTooltip {
-            get {
-                return ResourceManager.GetString("UseDalamudThemeTooltip", resourceCulture);
             }
         }
     }
