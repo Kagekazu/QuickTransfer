@@ -80,7 +80,7 @@ public class PluginUI : ThemedWindow
     private void DrawStatus(OpenWindows open)
     {
         var start = ImGui.GetCursorPos();
-        var checkWidth = ImGui.CalcTextSize(QuickTransferStrings.Enabled).X + (26f * ImGuiHelpers.GlobalScale);
+        var switchWidth = ImGui.CalcTextSize(QuickTransferStrings.Enabled).X + ImGui.GetStyle().ItemSpacing.X + (34f * ImGuiHelpers.GlobalScale);
         var dots = start.X + Widgets.Available - Widgets.ThemeDotsWidth;
         ImGui.SetCursorPos(new Vector2(dots, start.Y + (5f * ImGuiHelpers.GlobalScale)));
         if (Widgets.ThemeDots(choice => choice == ThemeChoice.Dalamud ? QuickTransferStrings.DalamudThemeTooltip : string.Format(QuickTransferStrings.ThemeTooltip, choice)))
@@ -89,9 +89,20 @@ public class PluginUI : ThemedWindow
             config.OnSettingChanged();
         }
 
-        var right = dots - (ImGui.GetStyle().ItemSpacing.X * 2f) - checkWidth;
-        ImGui.SetCursorPos(start with { X = right });
-        Check(QuickTransferStrings.Enabled, config.Enabled, v => config.Enabled = v);
+        var right = dots - (ImGui.GetStyle().ItemSpacing.X * 2f) - switchWidth;
+        ImGui.SetCursorPos(new Vector2(right, start.Y + (4f * ImGuiHelpers.GlobalScale)));
+        ImGui.TextUnformatted(QuickTransferStrings.Enabled);
+        var toggled = ImGui.IsItemClicked();
+        ImGui.SameLine();
+        ImGui.SetCursorPosY(start.Y + (2f * ImGuiHelpers.GlobalScale));
+        var enabled = config.Enabled;
+        toggled |= Widgets.Switch("##enabled", ref enabled);
+        if (toggled)
+        {
+            config.Enabled = !config.Enabled;
+            config.OnSettingChanged();
+        }
+
         var bottom = ImGui.GetCursorPos();
 
         ImGui.SetCursorPos(start with { Y = start.Y + (4f * ImGuiHelpers.GlobalScale) });
@@ -135,7 +146,7 @@ public class PluginUI : ThemedWindow
         {
             var active = config.Enabled && row == current;
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() + ((height - ImGui.GetTextLineHeight()) / 2f));
-            ImGui.TextColored(active ? Theme.Colors.Accent.Main : Theme.Colors.Muted, names[row]);
+            ImGui.TextColored(active || row == shown ? Theme.Colors.Accent.Main : Theme.Colors.Muted, names[row]);
             for (var column = 0; column < Shortcuts.Length; column++)
             {
                 ImGui.TableNextColumn();
@@ -270,7 +281,7 @@ public class PluginUI : ThemedWindow
         }
 
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted(title);
+        ImGui.TextColored(Theme.Colors.Accent.Heading, title);
         Widgets.HelpMarker(help);
         ImGui.PushTextWrapPos(right - ImGui.GetStyle().ItemSpacing.X);
         ImGui.TextColored(Theme.Colors.Muted, description);
@@ -325,8 +336,14 @@ public class PluginUI : ThemedWindow
         Milliseconds(QuickTransferStrings.ModifierLatch, config.ModifierLatchMs, 500, 10, v => config.ModifierLatchMs = v, QuickTransferStrings.ModifierLatchHelp);
         Milliseconds(QuickTransferStrings.TransferCooldown, config.TransferCooldownMs, 1000, 50, v => config.TransferCooldownMs = v, QuickTransferStrings.TransferCooldownHelp);
 
-        Check(QuickTransferStrings.DebugLog, config.DebugMode, v => config.DebugMode = v);
-        if (config.DebugMode)
+        var debug = config.DebugMode;
+        if (Widgets.SwitchRow(QuickTransferStrings.DebugLog, ref debug))
+        {
+            config.DebugMode = debug;
+            config.OnSettingChanged();
+        }
+
+        if (debug)
         {
             ImGui.TextColored(Theme.Warning, QuickTransferStrings.DebugLogWarning);
         }
