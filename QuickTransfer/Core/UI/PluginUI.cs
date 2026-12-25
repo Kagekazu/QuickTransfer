@@ -316,12 +316,7 @@ public class PluginUI : ThemedWindow
 
     private void DrawGeneral()
     {
-        if (!ImGui.CollapsingHeader($"{QuickTransferStrings.General}###General"))
-        {
-            return;
-        }
-
-        using var card = Widgets.Card();
+        Widgets.Section(QuickTransferStrings.General);
         DrawLanguageCombo();
     }
 
@@ -332,7 +327,6 @@ public class PluginUI : ThemedWindow
             return;
         }
 
-        using var card = Widgets.Card();
         Milliseconds(QuickTransferStrings.ModifierLatch, config.ModifierLatchMs, 500, 10, v => config.ModifierLatchMs = v, QuickTransferStrings.ModifierLatchHelp);
         Milliseconds(QuickTransferStrings.TransferCooldown, config.TransferCooldownMs, 1000, 50, v => config.TransferCooldownMs = v, QuickTransferStrings.TransferCooldownHelp);
 
