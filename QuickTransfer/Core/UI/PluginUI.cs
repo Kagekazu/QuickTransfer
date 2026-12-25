@@ -322,7 +322,7 @@ public class PluginUI : ThemedWindow
 
     private void DrawAdvanced()
     {
-        if (!ImGui.CollapsingHeader($"{QuickTransferStrings.Advanced}###Advanced"))
+        if (!Widgets.FoldSection($"{QuickTransferStrings.Advanced}###Advanced"))
         {
             return;
         }
@@ -339,7 +339,7 @@ public class PluginUI : ThemedWindow
 
         if (debug)
         {
-            ImGui.TextColored(Theme.Warning, QuickTransferStrings.DebugLogWarning);
+            Widgets.TextWrapped(QuickTransferStrings.DebugLogWarning, Theme.Warning);
         }
 
         if (ImGui.Button(QuickTransferStrings.ResetShortcuts))
