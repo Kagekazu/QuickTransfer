@@ -150,26 +150,17 @@ public sealed unsafe partial class QuickTransferPlugin(IDalamudPluginInterface p
         try
         {
             var funcPtr = AgentInventoryContext.MemberFunctionPointers.OpenForItemSlot;
-            if (funcPtr != null)
+            if (funcPtr == null)
             {
-                openForItemSlotHook = new((nint)funcPtr, OpenForItemSlotDetour);
+                Svc.Log.Error("[QuickTransfer] OpenForItemSlot was not found in the game");
                 return;
             }
 
-            Svc.Log.Warning("[QuickTransfer] AgentInventoryContext.MemberFunctionPointers.OpenForItemSlot is null - falling back to manual signature");
+            openForItemSlotHook = new((nint)funcPtr, OpenForItemSlotDetour);
         }
         catch (Exception ex)
         {
-            Svc.Log.Warning(ex, "[QuickTransfer] Failed to hook OpenForItemSlot using ClientStructs delegate - falling back to manual signature");
-        }
-
-        try
-        {
-            openForItemSlotHook = new("83 B9 ?? ?? ?? ?? ?? 7E ?? 39 91", OpenForItemSlotDetour);
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Error(ex, "[QuickTransfer] Failed to hook OpenForItemSlot with fallback signature");
+            Svc.Log.Error(ex, "[QuickTransfer] Failed to hook OpenForItemSlot");
         }
     }
 
